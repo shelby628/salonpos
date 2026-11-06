@@ -1,0 +1,27 @@
+from django.contrib.auth import views as auth_views
+from django.urls import path
+
+from . import views
+
+app_name = "pos"
+
+urlpatterns = [
+    path("", views.home, name="home"),
+    path(
+        "login/",
+        auth_views.LoginView.as_view(template_name="pos/login.html"),
+        name="login",
+    ),
+    path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("tickets/new/", views.ticket_new, name="ticket_new"),
+    path("tickets/<int:pk>/", views.ticket_detail, name="ticket_detail"),
+    path(
+        "tickets/<int:pk>/items/<int:item_pk>/remove/",
+        views.item_remove,
+        name="item_remove",
+    ),
+    path("tickets/<int:pk>/pay/", views.payment_add, name="payment_add"),
+    path("tickets/<int:pk>/close/", views.ticket_close, name="ticket_close"),
+    path("tickets/<int:pk>/void/", views.ticket_void, name="ticket_void"),
+    path("reports/daily/", views.daily_report, name="daily_report"),
+]

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Salon POS{% endblock %}</title>
+  {% block head %}{% endblock %}
+  <style>
+    :root { --bg:#f6f4f1; --card:#fff; --ink:#1d1b19; --muted:#6b6560; --accent:#7a3e65; --line:#e4dfd9; --ok:#1f7a3d; --bad:#b3261e; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+    .topbar { display:flex; justify-content:space-between; align-items:center; padding:8px 16px; background:var(--accent); color:#fff; }
+    .brand { color:#fff; font-weight:700; text-decoration:none; font-size:18px; }
+    .container { max-width:640px; margin:0 auto; padding:16px; }
+    .card { display:block; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; color:inherit; text-decoration:none; }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .muted { color:var(--muted); font-size:14px; }
+    .total { font-weight:700; }
+    .btn { display:block; width:100%; min-height:48px; padding:12px; border:0; border-radius:12px; background:var(--accent); color:#fff; font-size:17px; font-weight:600; text-align:center; text-decoration:none; cursor:pointer; }
+    .btn-small { min-height:40px; padding:6px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--bad); font-size:14px; cursor:pointer; }
+    .link { background:none; border:0; color:#fff; font-size:14px; min-height:44px; cursor:pointer; }
+    .status { font-size:12px; font-weight:700; text-transform:uppercase; padding:2px 8px; border-radius:999px; background:var(--line); }
+    input, select { width:100%; min-height:44px; font-size:16px; padding:8px; margin:4px 0 12px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); }
+    label { font-weight:600; font-size:14px; }
+    .errorlist { margin:0 0 8px; padding:0; list-style:none; color:var(--bad); font-size:14px; }
+    .msg { padding:12px 14px; border-radius:10px; margin-bottom:12px; font-size:15px; }
+    .msg.success { background:#e3f4e8; color:var(--ok); }
+    .msg.error { background:#fbe5e3; color:var(--bad); }
+    h2, h3 { margin:16px 0 8px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="{% url 'pos:home' %}" class="brand">Salon POS</a>
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'pos:logout' %}">
+        {% csrf_token %}
+        <button class="link" type="submit">Log out ({{ user.username }})</button>
+      </form>
+    {% endif %}
+  </header>
+  <main class="container">
+    {% for message in messages %}
+      <div class="msg {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

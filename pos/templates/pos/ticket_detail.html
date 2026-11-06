@@ -1,0 +1,133 @@
+{% extends "pos/base.html" %}
+{% block title %}Ticket #{{ ticket.pk }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'pos:home' %}">← Open tickets</a></p>
+
+<div class="card">
+  <div class="row">
+    <h2 style="margin:0">Ticket #{{ ticket.pk }}</h2>
+    <span class="status">{{ ticket.get_status_display }}</span>
+  </div>
+  <div class="muted">
+    {{ ticket.customer.full_name|default:"Walk-in" }} · opened {{ ticket.created_at|date:"j M, H:i" }}
+  </div>
+</div>
+
+<h3>Services</h3>
+{% for item in items %}
+  <div class="card">
+    <div class="row">
+      <strong>{{ item.service.name }}</strong>
+      <span>KSh {{ item.amount_charged|floatformat:"2g" }}</span>
+    </div>
+    <div class="row">
+      <span class="muted">{{ item.stylist }}</span>
+      {% if is_open %}
+        <form method="post" action="{% url 'pos:item_remove' ticket.pk item.pk %}">
+          {% csrf_token %}
+          <button class="btn-small" type="submit">Remove</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+{% empty %}
+  <p class="muted">No services yet.</p>
+{% endfor %}
+
+{% if is_open %}
+<div class="card">
+  <h3 style="margin-top:0">Add a service</h3>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div>
+        {{ field.label_tag }}
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button class="btn" type="submit">Add to ticket</button>
+  </form>
+</div>
+{{ service_prices|json_script:"service-prices" }}
+<script>
+  const prices = JSON.parse(document.getElementById("service-prices").textContent);
+  const serviceSelect = document.getElementById("id_service");
+  const amountInput = document.getElementById("id_amount_charged");
+  serviceSelect.addEventListener("change", function () {
+    const price = prices[serviceSelect.value];
+    if (price !== undefined) { amountInput.value = price; }
+  });
+</script>
+{% endif %}
+
+<div class="card">
+  <div class="row"><span>Total</span><span class="total">KSh {{ ticket.total|floatformat:"2g" }}</span></div>
+  <div class="row"><span>Paid</span><span>KSh {{ ticket.amount_paid|floatformat:"2g" }}</span></div>
+  <div class="row"><span>Balance</span><span class="total">KSh {{ ticket.balance|floatformat:"2g" }}</span></div>
+</div>
+
+<h3>Payments</h3>
+{% for payment in payments %}
+  <div class="card">
+    <div class="row">
+      <strong>{{ payment.get_method_display }}{% if payment.mpesa_code %} · {{ payment.mpesa_code }}{% endif %}</strong>
+      <span>KSh {{ payment.amount|floatformat:"2g" }}</span>
+    </div>
+  </div>
+{% empty %}
+  <p class="muted">No payments yet.</p>
+{% endfor %}
+
+{% if is_open and ticket.balance > 0 %}
+<div class="card">
+  <h3 style="margin-top:0">Take payment</h3>
+  <form method="post" action="{% url 'pos:payment_add' ticket.pk %}">
+    {% csrf_token %}
+    {% for field in payment_form %}
+      <div>
+        {{ field.label_tag }}
+        {{ field }}
+      </div>
+    {% endfor %}
+    <button class="btn" type="submit">Record payment</button>
+  </form>
+</div>
+<script>
+  const methodSelect = document.getElementById("id_method");
+  const codeBox = document.getElementById("id_mpesa_code").closest("div");
+  function showCodeIfMpesa() {
+    codeBox.style.display = methodSelect.value === "mpesa" ? "" : "none";
+  }
+  methodSelect.addEventListener("change", showCodeIfMpesa);
+  showCodeIfMpesa();
+</script>
+{% endif %}
+
+{% if is_open and items and ticket.balance == 0 %}
+<form method="post" action="{% url 'pos:ticket_close' ticket.pk %}">
+  {% csrf_token %}
+  <button class="btn" type="submit">Close ticket</button>
+</form>
+{% endif %}
+{% if ticket.status == "void" %}
+<div class="card">
+  <strong>Voided</strong>
+  <div class="muted">{{ ticket.voided_by }} · {{ ticket.voided_at|date:"j M, H:i" }}</div>
+  <div>{{ ticket.void_reason }}</div>
+</div>
+{% elif user.role == "owner" or user.is_superuser %}
+<div class="card">
+  <h3 style="margin-top:0">Void this ticket</h3>
+  <p class="muted">Use this for a ticket made by mistake or a wrong sale. It is removed from reports, and your reason is saved with your name.</p>
+  <form method="post" action="{% url 'pos:ticket_void' ticket.pk %}">
+    {% csrf_token %}
+    <label for="reason">Reason</label>
+    <input type="text" id="reason" name="reason" required minlength="5" maxlength="200">
+    <button class="btn" type="submit" style="background:var(--bad)"
+            onclick="return confirm('Void this ticket? This cannot be undone.');">Void ticket</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

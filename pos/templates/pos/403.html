@@ -1,0 +1,9 @@
+{% extends "pos/base.html" %}
+{% block title %}No access{% endblock %}
+{% block content %}
+<h2>You don't have access to this page</h2>
+<p class="muted">Your account isn't allowed to do this. If you think this is a mistake, ask the owner.</p>
+{% if user.role == "owner" or user.role == "receptionist" or user.is_superuser %}
+  <a class="btn" href="{% url 'pos:home' %}">Back to home</a>
+{% endif %}
+{% endblock %}

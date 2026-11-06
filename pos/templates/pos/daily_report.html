@@ -1,0 +1,58 @@
+{% extends "pos/base.html" %}
+{% block title %}Daily report{% endblock %}
+{% block content %}
+<p><a href="{% url 'pos:home' %}">← Open tickets</a></p>
+<h2 style="margin-top:0">Daily report</h2>
+
+<form method="get" class="card">
+  <label for="date">Date</label>
+  <input type="date" id="date" name="date" value="{{ day|date:'Y-m-d' }}">
+  <button class="btn" type="submit">Show</button>
+</form>
+
+<div class="card">
+  <div class="row"><span>Tickets closed</span><span class="total">{{ tickets_count }}</span></div>
+  <div class="row"><span>Services done</span><span class="total">{{ services_count }}</span></div>
+  <div class="row"><span>Total sales</span><span class="total">KSh {{ revenue|floatformat:"2g" }}</span></div>
+  <div class="row"><span>Cash</span><span>KSh {{ cash|floatformat:"2g" }}</span></div>
+  <div class="row"><span>M-Pesa</span><span>KSh {{ mpesa|floatformat:"2g" }}</span></div>
+  <div class="row"><span>Stylist commission</span><span>KSh {{ total_commission|floatformat:"2g" }}</span></div>
+  <div class="row"><span>Left after commission</span><span class="total">KSh {{ after_commission|floatformat:"2g" }}</span></div>
+</div>
+
+<h3>Services sold</h3>
+{% for row in service_rows %}
+  <div class="card">
+    <div class="row">
+      <strong>{{ row.service__name }}</strong>
+      <span>{{ row.count }} · KSh {{ row.total|floatformat:"2g" }}</span>
+    </div>
+  </div>
+{% empty %}
+  <p class="muted">No closed tickets on this date.</p>
+{% endfor %}
+
+<h3>Stylists</h3>
+{% for row in stylist_rows %}
+  <div class="card">
+    <div class="row"><strong>{{ row.name }}</strong><span>{{ row.count }} service{{ row.count|pluralize }}</span></div>
+    <div class="row"><span class="muted">Sales</span><span>KSh {{ row.total|floatformat:"2g" }}</span></div>
+    <div class="row"><span class="muted">Commission</span><span class="total">KSh {{ row.commission|floatformat:"2g" }}</span></div>
+  </div>
+{% empty %}
+  <p class="muted">Nothing to show.</p>
+{% endfor %}
+
+<h3>Price differed from the menu</h3>
+{% for item in price_changes %}
+  <div class="card">
+    <div class="row">
+      <strong>{{ item.service.name }} · Ticket #{{ item.ticket_id }}</strong>
+      <span>KSh {{ item.amount_charged|floatformat:"2g" }}</span>
+    </div>
+    <div class="muted">Menu {{ item.list_price|floatformat:"2g" }} · {{ item.stylist }}</div>
+  </div>
+{% empty %}
+  <p class="muted">None. Every service was charged at the menu price.</p>
+{% endfor %}
+{% endblock %}

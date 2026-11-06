@@ -1,0 +1,30 @@
+{% extends "pos/base.html" %}
+{% block head %}<meta http-equiv="refresh" content="30">{% endblock %}
+{% block content %}
+<form method="post" action="{% url 'pos:ticket_new' %}">
+  {% csrf_token %}
+  <button class="btn" type="submit">+ New ticket</button>
+</form>
+
+{% if user.role == "owner" or user.is_superuser %}
+  <p><a href="{% url 'pos:daily_report' %}">Daily report →</a></p>
+{% endif %}
+
+<h2>Open tickets ({{ open_tickets|length }})</h2>
+{% for ticket in open_tickets %}
+  <a class="card" href="{% url 'pos:ticket_detail' ticket.pk %}">
+    <div class="row">
+      <strong>Ticket #{{ ticket.pk }} · {{ ticket.customer.full_name|default:"Walk-in" }}</strong>
+      <span class="total">KSh {{ ticket.total|floatformat:"2g" }}</span>
+    </div>
+    <div class="muted">Opened {{ ticket.created_at|time:"H:i" }} ({{ ticket.created_at|timesince }} ago)</div>
+    {% for item in ticket.items.all %}
+      <div class="muted">{{ item.service.name }} · {{ item.stylist }}</div>
+    {% empty %}
+      <div class="muted">No services yet</div>
+    {% endfor %}
+  </a>
+{% empty %}
+  <p class="muted">No open tickets.</p>
+{% endfor %}
+{% endblock %}
