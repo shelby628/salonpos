@@ -150,3 +150,6 @@ if MPESA_ENV == "sandbox":
     MPESA_BASE_URL = "https://sandbox.safaricom.co.ke"
 else:
     MPESA_BASE_URL = "https://api.safaricom.co.ke"
+
+MPESA_TRANSACTION_TYPE = os.environ.get("MPESA_TRANSACTION_TYPE", "CustomerPayBillOnline")
+MPESA_PARTY_B = os.environ.get("MPESA_PARTY_B", "") or MPESA_SHORTCODE    
