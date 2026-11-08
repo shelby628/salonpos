@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "sales",
     "payments",
     "pos",
+    "mpesa",
 ]
 
 MIDDLEWARE = [
@@ -134,3 +135,18 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
+# --- M-Pesa (Safaricom Daraja) ---
+# The values come from your .env file.
+
+MPESA_ENV = os.environ.get("MPESA_ENV", "sandbox")
+MPESA_CONSUMER_KEY = os.environ.get("MPESA_CONSUMER_KEY", "")
+MPESA_CONSUMER_SECRET = os.environ.get("MPESA_CONSUMER_SECRET", "")
+MPESA_SHORTCODE = os.environ.get("MPESA_SHORTCODE", "")
+MPESA_PASSKEY = os.environ.get("MPESA_PASSKEY", "")
+MPESA_CALLBACK_SECRET = os.environ.get("MPESA_CALLBACK_SECRET", "")
+MPESA_CALLBACK_BASE_URL = os.environ.get("MPESA_CALLBACK_BASE_URL", "")
+
+if MPESA_ENV == "sandbox":
+    MPESA_BASE_URL = "https://sandbox.safaricom.co.ke"
+else:
+    MPESA_BASE_URL = "https://api.safaricom.co.ke"
