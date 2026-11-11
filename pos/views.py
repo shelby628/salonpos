@@ -9,11 +9,14 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+from django.db import transaction
+from django.urls import reverse
+
 
 from mpesa.client import MpesaError
 from mpesa.models import MpesaRequest
 from mpesa.services import start_stk_push
-from payments.models import Payment
+from payments.models import Payment, StylistPayout
 from sales.models import Ticket, TicketItem
 from services.models import Service
 
@@ -244,3 +247,119 @@ def daily_report(request):
         "price_changes": price_changes,
     }
     return render(request, "pos/daily_report.html", context)
+
+
+
+def _parse_day(source):
+    try:
+        return date.fromisoformat(source.get("date", ""))
+    except ValueError:
+        return timezone.localdate()
+
+
+def _earnings_for(day):
+    """What each stylist earned from tickets closed on this day."""
+    tickets = Ticket.objects.filter(status=Ticket.Status.PAID, closed_at__date=day)
+    items = TicketItem.objects.filter(ticket__in=tickets).select_related("stylist")
+    rows = {}
+    for item in items:
+        row = rows.setdefault(
+            item.stylist_id,
+            {
+                "stylist_id": item.stylist_id,
+                "name": str(item.stylist),
+                "count": 0,
+                "total": Decimal("0.00"),
+                "commission": Decimal("0.00"),
+            },
+        )
+        row["count"] += 1
+        row["total"] += item.amount_charged
+        row["commission"] += item.commission_amount
+    return rows, items
+
+
+@owner_only
+def end_of_day(request):
+    day = _parse_day(request.GET)
+    rows, items = _earnings_for(day)
+
+    paid_map = {
+        r["stylist"]: r["total"]
+        for r in StylistPayout.objects.filter(day=day)
+        .values("stylist")
+        .annotate(total=Sum("amount"))
+        .order_by()
+    }
+
+    stylist_rows = []
+    for row in rows.values():
+        row["paid"] = paid_map.get(row["stylist_id"], Decimal("0.00"))
+        row["owed"] = row["commission"] - row["paid"]
+        stylist_rows.append(row)
+    stylist_rows.sort(key=lambda r: r["commission"], reverse=True)
+
+    revenue = sum((r["total"] for r in stylist_rows), Decimal("0.00"))
+    total_commission = sum((r["commission"] for r in stylist_rows), Decimal("0.00"))
+    still_to_pay = sum(
+        (r["owed"] for r in stylist_rows if r["owed"] > 0), Decimal("0.00")
+    )
+    open_total = _money(
+        TicketItem.objects.filter(ticket__status=Ticket.Status.OPEN),
+        "amount_charged",
+    )
+
+    context = {
+        "day": day,
+        "stylist_rows": stylist_rows,
+        "revenue": revenue,
+        "total_commission": total_commission,
+        "shop_keeps": revenue - total_commission,
+        "still_to_pay": still_to_pay,
+        "open_total": open_total,
+        "is_today": day == timezone.localdate(),
+    }
+    return render(request, "pos/end_of_day.html", context)
+
+
+@owner_only
+@require_POST
+def payout_add(request):
+    day = _parse_day(request.POST)
+    back = f"{reverse('pos:end_of_day')}?date={day.isoformat()}"
+
+    try:
+        stylist_id = int(request.POST.get("stylist", ""))
+        expected = Decimal(request.POST.get("amount", ""))
+    except (ValueError, ArithmeticError):
+        messages.error(request, "Something was wrong with that request. Try again.")
+        return redirect(back)
+
+    with transaction.atomic():
+        rows, _ = _earnings_for(day)
+        row = rows.get(stylist_id)
+        if row is None:
+            messages.error(request, "That stylist has no earnings for this day.")
+            return redirect(back)
+
+        already = StylistPayout.objects.filter(
+            stylist_id=stylist_id, day=day
+        ).aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
+        owed = row["commission"] - already
+
+        if owed <= 0:
+            messages.error(request, f"{row['name']} has already been paid.")
+        elif owed != expected:
+            messages.error(
+                request,
+                "The figures changed. Check the screen and press the button again.",
+            )
+        else:
+            StylistPayout.objects.create(
+                stylist_id=stylist_id,
+                day=day,
+                amount=owed,
+                paid_by=request.user,
+            )
+            messages.success(request, f"Marked {row['name']} as paid KSh {owed}.")
+    return redirect(back)

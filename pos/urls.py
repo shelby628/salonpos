@@ -30,4 +30,6 @@ urlpatterns = [
         name="mpesa_status",
     ),
     path("reports/daily/", views.daily_report, name="daily_report"),
+    path("reports/end-of-day/", views.end_of_day, name="end_of_day"),
+    path("reports/payout/", views.payout_add, name="payout_add"),
 ]

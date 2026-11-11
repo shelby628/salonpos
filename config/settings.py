@@ -57,6 +57,8 @@ INSTALLED_APPS = [
     "payments",
     "pos",
     "mpesa",
+    "website",
+
 ]
 
 MIDDLEWARE = [

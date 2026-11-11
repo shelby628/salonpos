@@ -68,3 +68,21 @@ class Payment(models.Model):
     def __str__(self):
         return f"{self.get_method_display()} KSh {self.amount} on {self.ticket}"
 # Create your models here.
+
+
+class StylistPayout(models.Model):
+    stylist = models.ForeignKey(
+        "accounts.User", on_delete=models.PROTECT, related_name="payouts"
+    )
+    day = models.DateField()
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    paid_by = models.ForeignKey(
+        "accounts.User", on_delete=models.PROTECT, related_name="payouts_made"
+    )
+    paid_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-paid_at"]
+
+    def __str__(self):
+        return f"{self.stylist} {self.day} KSh {self.amount}"

@@ -1,0 +1,60 @@
+{% extends "pos/base.html" %}
+{% load l10n %}
+{% block title %}End of day{% endblock %}
+
+{% block content %}
+<h2>End of day</h2>
+
+<form method="get" class="card">
+  <label for="day">Day</label>
+  <input type="date" id="day" name="date" value="{{ day|date:'Y-m-d' }}">
+  <button class="btn" type="submit">Show this day</button>
+</form>
+
+<div class="card">
+  <div class="row"><span>Services done (closed tickets)</span><strong>KSh {{ revenue|floatformat:"-2g" }}</strong></div>
+  <div class="row"><span>Stylists' share</span><strong>KSh {{ total_commission|floatformat:"-2g" }}</strong></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
+  <div class="row"><span>The shop keeps</span><span class="total" style="font-size:22px">KSh {{ shop_keeps|floatformat:"-2g" }}</span></div>
+  {% if is_today and open_total > 0 %}
+    <p class="muted" style="margin:10px 0 0">Not counted yet: KSh {{ open_total|floatformat:"-2g" }} on tickets still open.</p>
+  {% endif %}
+</div>
+
+<h3>Pay the stylists</h3>
+{% if stylist_rows %}
+  <p class="muted">Still to pay: <strong>KSh {{ still_to_pay|floatformat:"-2g" }}</strong></p>
+  {% for row in stylist_rows %}
+    <div class="card">
+      <div class="row">
+        <strong>{{ row.name }}</strong>
+        <span class="muted">{{ row.count }} service{{ row.count|pluralize }}</span>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <span class="muted">Brought in KSh {{ row.total|floatformat:"-2g" }}</span>
+        <span class="muted">Her share KSh {{ row.commission|floatformat:"-2g" }}</span>
+      </div>
+      {% if row.paid > 0 %}
+        <p class="muted" style="margin:6px 0 0">Already paid KSh {{ row.paid|floatformat:"-2g" }}</p>
+      {% endif %}
+
+      {% if row.owed > 0 %}
+        <form method="post" action="{% url 'pos:payout_add' %}" style="margin-top:10px"
+              onsubmit="this.querySelector('button').disabled = true;">
+          {% csrf_token %}
+          <input type="hidden" name="stylist" value="{{ row.stylist_id }}">
+          <input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">
+          <input type="hidden" name="amount" value="{{ row.owed|unlocalize }}">
+          <button class="btn btn-green" type="submit">Mark as paid · KSh {{ row.owed|floatformat:"-2g" }}</button>
+        </form>
+      {% else %}
+        <p class="total" style="margin:10px 0 0">Paid ✓</p>
+      {% endif %}
+    </div>
+  {% endfor %}
+{% else %}
+  <p class="muted">No closed tickets on this day yet.</p>
+{% endif %}
+
+<a class="btn" style="margin-top:8px" href="{% url 'pos:daily_report' %}?date={{ day|date:'Y-m-d' }}">Open the full daily report</a>
+{% endblock %}
