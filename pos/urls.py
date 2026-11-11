@@ -23,5 +23,11 @@ urlpatterns = [
     path("tickets/<int:pk>/pay/", views.payment_add, name="payment_add"),
     path("tickets/<int:pk>/close/", views.ticket_close, name="ticket_close"),
     path("tickets/<int:pk>/void/", views.ticket_void, name="ticket_void"),
+    path("tickets/<int:pk>/mpesa/start/", views.mpesa_start, name="mpesa_start"),
+    path(
+        "tickets/<int:pk>/mpesa/<int:req_pk>/status/",
+        views.mpesa_status,
+        name="mpesa_status",
+    ),
     path("reports/daily/", views.daily_report, name="daily_report"),
 ]

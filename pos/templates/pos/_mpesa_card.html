@@ -1,0 +1,65 @@
+{% if is_open and mpesa_enabled and ticket.balance >= 1 %}
+<div class="card" id="mpesa-card">
+  <h3 style="margin-top:0">Ask customer to pay by M-Pesa</h3>
+
+  {% if mpesa_waiting %}
+    <p id="mpesa-text">Waiting for <strong>{{ mpesa_waiting.phone }}</strong> to enter her PIN for KSh {{ mpesa_waiting.amount|floatformat:"0" }}…</p>
+    <button class="btn" id="mpesa-retry" type="button" style="display:none" onclick="location.reload()">OK</button>
+  {% else %}
+    <form method="post" action="{% url 'pos:mpesa_start' ticket.pk %}">
+      {% csrf_token %}
+      <label for="mpesa_phone">Customer's M-Pesa number</label>
+      <input type="tel" id="mpesa_phone" name="phone" value="{{ mpesa_phone }}" placeholder="0712 345 678" inputmode="tel" required>
+      <label for="mpesa_amount">Amount (whole shillings)</label>
+      <input type="number" id="mpesa_amount" name="amount" value="{{ mpesa_amount }}" min="1" step="1" inputmode="numeric" required>
+      <button class="btn" type="submit">Send payment request</button>
+    </form>
+    <p class="muted">She gets a prompt on her phone and enters her M-Pesa PIN. For cash, or if she pays another way, use "Take payment" below.</p>
+  {% endif %}
+</div>
+
+{% if mpesa_waiting %}
+<script>
+  (function () {
+    var url = "{% url 'pos:mpesa_status' ticket.pk mpesa_waiting.pk %}";
+    var text = document.getElementById("mpesa-text");
+    var retry = document.getElementById("mpesa-retry");
+    var started = Date.now();
+
+    var timer = setInterval(async function () {
+      try {
+        var response = await fetch(url, { headers: { "Accept": "application/json" } });
+        var data = await response.json();
+
+        if (data.status === "paid") {
+          clearInterval(timer);
+          text.textContent = "Paid. Receipt " + data.receipt + ".";
+          setTimeout(function () { location.reload(); }, 1500);
+          return;
+        }
+        if (data.status === "review") {
+          clearInterval(timer);
+          text.textContent = "Money was received, but the owner needs to review it. " + data.detail;
+          retry.style.display = "block";
+          return;
+        }
+        if (data.status === "cancelled" || data.status === "failed") {
+          clearInterval(timer);
+          text.textContent = data.label + (data.detail ? ": " + data.detail : "");
+          retry.style.display = "block";
+          return;
+        }
+      } catch (error) {
+        /* keep trying */
+      }
+
+      if (Date.now() - started > 120000) {
+        clearInterval(timer);
+        text.textContent = "No reply yet. Ask her to check her phone, or take cash.";
+        retry.style.display = "block";
+      }
+    }, 3000);
+  })();
+</script>
+{% endif %}
+{% endif %}

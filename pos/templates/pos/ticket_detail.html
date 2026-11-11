@@ -79,6 +79,7 @@
 {% empty %}
   <p class="muted">No payments yet.</p>
 {% endfor %}
+{% include "pos/_mpesa_card.html" %}
 
 {% if is_open and ticket.balance > 0 %}
 <div class="card">

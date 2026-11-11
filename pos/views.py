@@ -1,19 +1,26 @@
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
+from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db.models import Count, Sum
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from mpesa.client import MpesaError
+from mpesa.models import MpesaRequest
+from mpesa.services import start_stk_push
 from payments.models import Payment
 from sales.models import Ticket, TicketItem
 from services.models import Service
 
 from .decorators import front_desk, owner_only
 from .forms import PaymentForm, TicketItemForm
+
+MPESA_WAIT = timedelta(minutes=2)
 
 
 @front_desk
@@ -57,14 +64,25 @@ def ticket_detail(request, pk):
         str(service.pk): str(service.price)
         for service in Service.objects.filter(is_active=True)
     }
+
+    balance = ticket.balance
+    mpesa_waiting = ticket.mpesa_requests.filter(
+        status=MpesaRequest.Status.PENDING,
+        created_at__gte=timezone.now() - MPESA_WAIT,
+    ).first()
+
     context = {
         "ticket": ticket,
         "is_open": is_open,
         "form": form,
-        "payment_form": PaymentForm(initial={"amount": ticket.balance}),
+        "payment_form": PaymentForm(initial={"amount": balance}),
         "service_prices": service_prices,
         "items": ticket.items.select_related("service", "stylist"),
         "payments": ticket.payments.select_related("received_by"),
+        "mpesa_enabled": bool(settings.MPESA_CONSUMER_KEY and settings.MPESA_SHORTCODE),
+        "mpesa_waiting": mpesa_waiting,
+        "mpesa_phone": ticket.customer.phone if ticket.customer else "",
+        "mpesa_amount": int(balance) if balance >= 1 else "",
     }
     return render(request, "pos/ticket_detail.html", context)
 
@@ -130,6 +148,40 @@ def ticket_void(request, pk):
     else:
         messages.success(request, f"Ticket #{ticket.pk} voided.")
     return redirect("pos:ticket_detail", pk=ticket.pk)
+
+
+@front_desk
+@require_POST
+def mpesa_start(request, pk):
+    ticket = get_object_or_404(Ticket, pk=pk, status=Ticket.Status.OPEN)
+    try:
+        mpesa = start_stk_push(
+            ticket=ticket,
+            phone=request.POST.get("phone", ""),
+            amount=request.POST.get("amount", ""),
+            user=request.user,
+        )
+    except MpesaError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(
+            request,
+            f"Payment request sent to {mpesa.phone}. Waiting for the customer.",
+        )
+    return redirect("pos:ticket_detail", pk=ticket.pk)
+
+
+@front_desk
+def mpesa_status(request, pk, req_pk):
+    mpesa = get_object_or_404(MpesaRequest, pk=req_pk, ticket_id=pk)
+    return JsonResponse(
+        {
+            "status": mpesa.status,
+            "label": mpesa.get_status_display(),
+            "detail": mpesa.result_desc,
+            "receipt": mpesa.mpesa_receipt,
+        }
+    )
 
 
 def _money(queryset, field):
