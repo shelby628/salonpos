@@ -34,7 +34,26 @@ def home(request):
         .prefetch_related("items__service", "items__stylist")
         .order_by("created_at")
     )
-    return render(request, "pos/home.html", {"open_tickets": open_tickets})
+
+    today_date = timezone.localdate()
+    done = Ticket.objects.filter(status=Ticket.Status.PAID, closed_at__date=today_date)
+    done_payments = Payment.objects.filter(ticket__in=done)
+    today = {
+        "tickets": done.count(),
+        "money": _money(TicketItem.objects.filter(ticket__in=done), "amount_charged"),
+        "cash": _money(done_payments.filter(method=Payment.Method.CASH), "amount"),
+        "mpesa": _money(done_payments.filter(method=Payment.Method.MPESA), "amount"),
+        "open_count": open_tickets.count(),
+        "open_money": _money(
+            TicketItem.objects.filter(ticket__status=Ticket.Status.OPEN),
+            "amount_charged",
+        ),
+    }
+    return render(
+        request,
+        "pos/home.html",
+        {"open_tickets": open_tickets, "today": today, "today_date": today_date},
+    )
 
 
 @front_desk

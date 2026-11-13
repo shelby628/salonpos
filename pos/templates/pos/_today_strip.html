@@ -1,0 +1,26 @@
+<style>
+  .today-big { margin-top:6px; font-family:Georgia,"Times New Roman",serif; font-size:34px; font-weight:700; color:var(--green); line-height:1.1; }
+  .today-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px; }
+  .today-grid div { background:var(--bg); border-radius:12px; padding:10px 6px; text-align:center; }
+  .today-grid span { display:block; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; }
+  .today-grid strong { font-size:16px; }
+</style>
+
+<div class="card">
+  <div class="row">
+    <strong>Today so far</strong>
+    <span class="muted">{{ today_date|date:"D j M" }}</span>
+  </div>
+  <div class="today-big">KSh {{ today.money|floatformat:"-2g" }}</div>
+  <div class="muted">from {{ today.tickets }} finished ticket{{ today.tickets|pluralize }}</div>
+
+  <div class="today-grid">
+    <div><span>Cash</span><strong>{{ today.cash|floatformat:"-2g" }}</strong></div>
+    <div><span>M-Pesa</span><strong>{{ today.mpesa|floatformat:"-2g" }}</strong></div>
+    <div><span>Open now</span><strong>{{ today.open_count }}</strong></div>
+  </div>
+
+  {% if today.open_money > 0 %}
+    <p class="muted" style="margin:10px 0 0">KSh {{ today.open_money|floatformat:"-2g" }} still on open tickets, not counted yet.</p>
+  {% endif %}
+</div>
