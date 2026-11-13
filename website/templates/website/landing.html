@@ -1,4 +1,4 @@
-<!doctype html>
+{% load static %}<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -46,6 +46,8 @@
     .btn:active { transform:translateY(1px); }
 
     /* Sections */
+    .photo { max-width:720px; margin:0 auto; padding:0 20px; }
+    .photo img { display:block; width:100%; height:clamp(220px,52vw,380px); object-fit:cover; border-radius:22px; border:1px solid var(--line); box-shadow:0 8px 24px rgba(176,61,107,.18); }
     section { padding:40px 0 8px; }
     h2 { margin:0 0 4px; text-align:center; font-family:var(--serif); font-size:36px; font-weight:700; color:var(--pink-dark); }
     .sub { margin:0 0 24px; text-align:center; color:var(--muted); font-size:15px; }
@@ -85,6 +87,9 @@
       <a class="btn btn-wa" href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener">WhatsApp us</a>
     </div>
   </header>
+    <div class="photo">
+    <img src="{% static 'website/hero.jpg' %}" alt="Express Salon, Kawangware" width="1600" height="900">
+  </div>
 
   <main class="wrap">
 

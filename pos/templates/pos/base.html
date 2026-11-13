@@ -2,20 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#b03d6b">
   <title>{% block title %}Express Salon{% endblock %}</title>
   {% block head %}{% endblock %}
   <style>
     :root {
-      --bg:#fdf6f8;        /* very soft pink page background */
+      --bg:#fdf6f8;
       --card:#ffffff;
       --ink:#2a1f25;
       --muted:#7a6a72;
-      --accent:#b03d6b;    /* main pink (buttons, header) */
+      --accent:#b03d6b;
       --accent-dark:#923258;
       --accent-soft:#f9e3ec;
-      --green:#2f7d4f;     /* green for money and success */
+      --green:#2f7d4f;
       --green-soft:#e2f3e8;
       --line:#efdfe6;
       --ok:#2f7d4f;
@@ -23,8 +23,9 @@
     }
     * { box-sizing: border-box; }
     body { margin:0; font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+    body.has-bar { padding-bottom:96px; }
 
-    .topbar { position:sticky; top:0; z-index:10; display:flex; justify-content:space-between; align-items:center; padding:8px 16px; background:var(--accent); color:#fff; box-shadow:0 2px 8px rgba(176,61,107,.25); }
+    .topbar { position:sticky; top:0; z-index:10; display:flex; justify-content:center; align-items:center; padding:10px 16px; background:var(--accent); color:#fff; box-shadow:0 2px 8px rgba(176,61,107,.25); }
     .brand { color:#fff; font-family:Georgia,"Times New Roman",serif; font-weight:700; font-size:21px; letter-spacing:.5px; text-decoration:none; }
     .container { max-width:640px; margin:0 auto; padding:16px; }
 
@@ -38,7 +39,7 @@
     .btn:active { background:var(--accent-dark); }
     .btn-green { background:var(--green); box-shadow:0 2px 6px rgba(47,125,79,.25); }
     .btn-small { min-height:40px; padding:6px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--bad); font-size:14px; cursor:pointer; }
-    .link { background:none; border:0; color:#fff; font-size:14px; min-height:44px; cursor:pointer; opacity:.95; }
+    .link { background:none; border:0; color:#fff; font-size:14px; min-height:44px; cursor:pointer; }
 
     .status { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; padding:3px 10px; border-radius:999px; background:var(--accent-soft); color:var(--accent-dark); }
 
@@ -52,23 +53,98 @@
     .msg.error { background:#fbe5e3; color:var(--bad); }
 
     h2, h3 { margin:18px 0 8px; font-family:Georgia,"Times New Roman",serif; color:var(--accent-dark); }
+
+    /* ---- Bottom navigation bar ---- */
+    .bar { position:fixed; left:0; right:0; bottom:0; z-index:30; display:flex; align-items:stretch; justify-content:space-around; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid var(--line); box-shadow:0 -2px 12px rgba(176,61,107,.12); }
+    .bar form { display:flex; flex:1; margin:0; }
+    .tab { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:56px; padding:4px 2px; border:0; background:none; color:var(--muted); font:600 12px/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; text-decoration:none; cursor:pointer; }
+    .tab svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .tab.on { color:var(--accent); }
+    .tab-new span.circle { display:flex; align-items:center; justify-content:center; width:50px; height:50px; margin-top:-22px; border-radius:50%; background:var(--accent); color:#fff; box-shadow:0 4px 12px rgba(176,61,107,.4); }
+    .tab-new span.circle svg { width:28px; height:28px; stroke-width:2.4; }
+    .tab-new { color:var(--accent-dark); }
+
+    .sheet { position:fixed; left:12px; right:12px; bottom:calc(76px + env(safe-area-inset-bottom)); z-index:40; max-width:420px; margin:0 auto; padding:8px; background:#fff; border:1px solid var(--line); border-radius:18px; box-shadow:0 8px 28px rgba(0,0,0,.2); }
+    .sheet[hidden] { display:none; }
+    .sheet a, .sheet button { display:block; width:100%; padding:14px 12px; border:0; background:none; border-radius:12px; color:var(--ink); font:600 16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; text-align:left; text-decoration:none; cursor:pointer; }
+    .sheet a:active, .sheet button:active { background:var(--accent-soft); }
+    .sheet .who { padding:8px 12px 4px; color:var(--muted); font-size:13px; }
+    .sheet .out { color:var(--bad); }
   </style>
 </head>
-<body>
+<body class="{% if user.is_authenticated %}has-bar{% endif %}">
   <header class="topbar">
     <a href="{% url 'pos:home' %}" class="brand">Express Salon</a>
-    {% if user.is_authenticated %}
-      <form method="post" action="{% url 'pos:logout' %}">
-        {% csrf_token %}
-        <button class="link" type="submit">Log out ({{ user.username }})</button>
-      </form>
-    {% endif %}
   </header>
+
   <main class="container">
     {% for message in messages %}
       <div class="msg {{ message.tags }}">{{ message }}</div>
     {% endfor %}
     {% block content %}{% endblock %}
   </main>
+
+  {% if user.is_authenticated %}
+  {% with page=request.resolver_match.url_name %}
+
+  <div class="sheet" id="more-sheet" hidden>
+    <div class="who">Signed in as {{ user.get_username }}</div>
+    {% if user.role == "owner" %}  {# <-- change "owner" if your owner's role word is different #}
+      <a href="{% url 'pos:daily_report' %}">Daily report</a>
+      <a href="{% url 'admin:index' %}">Manage services, stylists, customers</a>
+    {% endif %}
+    <form method="post" action="{% url 'pos:logout' %}">
+      {% csrf_token %}
+      <button class="out" type="submit">Log out</button>
+    </form>
+  </div>
+
+  <nav class="bar" aria-label="Main">
+    <a class="tab {% if page == 'home' or page == 'ticket_detail' %}on{% endif %}" href="{% url 'pos:home' %}">
+      <svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>
+      Tickets
+    </a>
+
+    <form method="post" action="{% url 'pos:ticket_new' %}">
+      {% csrf_token %}
+      <button class="tab tab-new" type="submit">
+        <span class="circle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+        New
+      </button>
+    </form>
+
+    {% if user.role == "owner" %}  {# <-- change "owner" here too if needed #}
+    <a class="tab {% if page == 'end_of_day' %}on{% endif %}" href="{% url 'pos:end_of_day' %}">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 2s1.1 1.6 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-1.9-.4-2.5-1.2M12 6.5V8m0 8v1.5"/></svg>
+      Money
+    </a>
+    {% endif %}
+
+    <button class="tab {% if page == 'daily_report' %}on{% endif %}" type="button" id="more-btn" aria-expanded="false" aria-controls="more-sheet">
+      <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>
+      More
+    </button>
+  </nav>
+
+  <script>
+    (function () {
+      var button = document.getElementById("more-btn");
+      var sheet = document.getElementById("more-sheet");
+      button.addEventListener("click", function (event) {
+        event.stopPropagation();
+        sheet.hidden = !sheet.hidden;
+        button.setAttribute("aria-expanded", String(!sheet.hidden));
+      });
+      document.addEventListener("click", function (event) {
+        if (!sheet.contains(event.target)) {
+          sheet.hidden = true;
+          button.setAttribute("aria-expanded", "false");
+        }
+      });
+    })();
+  </script>
+
+  {% endwith %}
+  {% endif %}
 </body>
 </html>
