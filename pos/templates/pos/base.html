@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#b03d6b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <title>{% block title %}Express Salon{% endblock %}</title>
   {% block head %}{% endblock %}
   <style>
@@ -70,6 +73,11 @@
     .sheet a:active, .sheet button:active { background:var(--accent-soft); }
     .sheet .who { padding:8px 12px 4px; color:var(--muted); font-size:13px; }
     .sheet .out { color:var(--bad); }
+    
+    /* ---- Fonts: Inter for the app and money, Playfair for the name and headings ---- */
+    body, input, select, textarea, button, .tab, .sheet a, .sheet button { font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+    body { font-variant-numeric:tabular-nums; }
+    .brand, h2, h3 { font-family:"Playfair Display",Georgia,"Times New Roman",serif; font-variant-numeric:lining-nums; }
   </style>
 </head>
 <body class="{% if user.is_authenticated %}has-bar{% endif %}">
