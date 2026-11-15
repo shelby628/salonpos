@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     "pos",
     "mpesa",
     "website",
+    "axes",
 
 ]
 
@@ -70,6 +71,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "axes.middleware.AxesMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -154,4 +156,21 @@ else:
     MPESA_BASE_URL = "https://api.safaricom.co.ke"
 
 MPESA_TRANSACTION_TYPE = os.environ.get("MPESA_TRANSACTION_TYPE", "CustomerPayBillOnline")
-MPESA_PARTY_B = os.environ.get("MPESA_PARTY_B", "") or MPESA_SHORTCODE    
+MPESA_PARTY_B = os.environ.get("MPESA_PARTY_B", "") or MPESA_SHORTCODE 
+
+SESSION_COOKIE_AGE = 60 * 60 * 8
+SESSION_SAVE_EVERY_REQUEST = True
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax" 
+
+
+
+# --- Login protection (django-axes) ---
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+AXES_FAILURE_LIMIT = 5                              # wrong passwords allowed
+AXES_COOLOFF_TIME = 0.25                            # then locked for 0.25 hours = 15 minutes
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]   # counted per person AND device
+AXES_RESET_ON_SUCCESS = True                        # a correct login clears the count
