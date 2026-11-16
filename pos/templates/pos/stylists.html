@@ -1,0 +1,36 @@
+{% extends "pos/base.html" %}
+{% block title %}Stylists{% endblock %}
+
+{% block head %}
+<style>
+  .mlist { padding:4px 16px; }
+  .mrow { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--line); color:inherit; text-decoration:none; }
+  .mrow:last-child { border-bottom:0; }
+  .mrow:active { background:var(--accent-soft); }
+  .mrow .what { flex:1; min-width:0; }
+  .mrow .amt { font-weight:700; white-space:nowrap; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2 style="margin-top:6px">Stylists</h2>
+<a class="btn" href="{% url 'pos:stylist_new' %}">+ Add a stylist</a>
+<p class="muted" style="margin-top:10px">Tap a stylist to change their commission. A new rate applies to new tickets only. Old tickets keep the rate they were made with.</p>
+
+{% if stylists %}
+<div class="card mlist">
+  {% for person in stylists %}
+    <a class="mrow" href="{% url 'pos:stylist_edit' person.pk %}">
+      <div class="what">
+        <strong>{{ person }}</strong>
+        {% if not person.is_active %}<span class="status">Off</span>{% endif %}
+        {% if person.phone %}<div class="muted">{{ person.phone }}</div>{% endif %}
+      </div>
+      <span class="amt">{{ person.commission_rate|floatformat:"-2" }}%</span>
+    </a>
+  {% endfor %}
+</div>
+{% else %}
+  <p class="muted">No stylists yet. Tap "+ Add a stylist".</p>
+{% endif %}
+{% endblock %}

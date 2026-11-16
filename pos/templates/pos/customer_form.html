@@ -1,0 +1,32 @@
+{% extends "pos/base.html" %}
+{% block title %}{% if customer %}Edit customer{% else %}New customer{% endif %}{% endblock %}
+
+{% block head %}
+<style>
+  .back { display:inline-block; margin:2px 0 10px; color:var(--accent-dark); font-weight:600; text-decoration:none; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if customer %}
+  <a class="back" href="{% url 'pos:customer_detail' customer.pk %}">← {{ customer_name }}</a>
+{% else %}
+  <a class="back" href="{% url 'pos:customer_list' %}">← Customers</a>
+{% endif %}
+
+<div class="card">
+  <h2 style="margin-top:0">{% if customer %}Edit {{ customer_name }}{% else %}Add a customer{% endif %}</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div>
+        {{ field.label_tag }}
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button class="btn" type="submit">Save</button>
+  </form>
+</div>
+{% endblock %}

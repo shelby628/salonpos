@@ -98,10 +98,12 @@
 
   <div class="sheet" id="more-sheet" hidden>
     <div class="who">Signed in as {{ user.get_username }}</div>
+        <a href="{% url 'pos:customer_list' %}">Customers</a>
     {% if user.role == "owner" %}  {# <-- change "owner" if your owner's role word is different #}
       <a href="{% url 'pos:daily_report' %}">Daily report</a>
             <a href="{% url 'pos:service_list' %}">Services &amp; prices</a>
-      <a href="{% url 'admin:index' %}">Admin: stylists, customers, categories</a>
+      <a href="{% url 'pos:stylist_list' %}">Stylists</a>
+      <a href="{% url 'admin:index' %}">Admin: customers, categories</a>
     {% endif %}
     <form method="post" action="{% url 'pos:logout' %}">
       {% csrf_token %}
@@ -130,7 +132,7 @@
     </a>
     {% endif %}
 
-        <button class="tab {% if page == 'daily_report' or page == 'service_list' or page == 'service_new' or page == 'service_edit' %}on{% endif %}" type="button" id="more-btn" aria-expanded="false" aria-controls="more-sheet">
+        <button class="tab {% if page == 'daily_report' or page == 'service_list' or page == 'service_new' or page == 'service_edit' or page == 'stylist_list' or page == 'stylist_new' or page == 'stylist_edit' or page == 'customer_list' or page == 'customer_new' or page == 'customer_detail' or page == 'customer_edit' %}on{% endif %}" type="button" id="more-btn" aria-expanded="false" aria-controls="more-sheet">
       <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>
       More
     </button>

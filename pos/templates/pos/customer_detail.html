@@ -1,0 +1,66 @@
+{% extends "pos/base.html" %}
+{% block title %}{{ customer.full_name }}{% endblock %}
+
+{% block head %}
+<style>
+  .back { display:inline-block; margin:2px 0 10px; color:var(--accent-dark); font-weight:600; text-decoration:none; }
+  .cstats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px; }
+  .cstats div { background:var(--bg); border-radius:12px; padding:10px 6px; text-align:center; }
+  .cstats span { display:block; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; }
+  .cstats strong { font-size:16px; }
+  .vlist { padding:4px 16px; }
+  .vrow { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); color:inherit; text-decoration:none; }
+  .vrow:last-child { border-bottom:0; }
+  .vrow:active { background:var(--accent-soft); }
+</style>
+{% endblock %}
+
+{% block content %}
+<a class="back" href="{% url 'pos:customer_list' %}">← Customers</a>
+
+<div class="card">
+  <div class="row">
+    <h2 style="margin:0">{{ customer.full_name }}</h2>
+    <a href="{% url 'pos:customer_edit' customer.pk %}" style="color:var(--accent-dark); font-weight:600;">Edit</a>
+  </div>
+  <p style="margin:6px 0 0"><a href="tel:{{ customer.phone }}" style="color:var(--accent-dark); font-weight:600; text-decoration:none;">{{ customer.phone }}</a></p>
+  {% if customer.notes %}<p class="muted" style="margin:8px 0 0">{{ customer.notes|linebreaksbr }}</p>{% endif %}
+
+  <div class="cstats">
+    <div><span>Visits</span><strong>{{ visit_count }}</strong></div>
+    <div><span>Spent</span><strong>KSh {{ total_spent|floatformat:"-2g" }}</strong></div>
+    <div><span>Last visit</span><strong>{% if last_visit %}{{ last_visit|date:"j M" }}{% else %}-{% endif %}</strong></div>
+  </div>
+</div>
+
+<form method="post" action="{% url 'pos:customer_ticket' customer.pk %}">
+  {% csrf_token %}
+  <button class="btn btn-green" type="submit">Start a ticket for {{ customer.full_name }}</button>
+</form>
+
+{% if open_tickets %}
+<h3>Open now</h3>
+<div class="card vlist">
+  {% for ticket in open_tickets %}
+    <a class="vrow" href="{% url 'pos:ticket_detail' ticket.pk %}">
+      <span>Ticket {{ ticket.pk }}</span>
+      <span class="muted">KSh {{ ticket.total|floatformat:"-2g" }} · open</span>
+    </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<h3>Recent visits</h3>
+{% if visits %}
+<div class="card vlist">
+  {% for ticket in visits %}
+    <a class="vrow" href="{% url 'pos:ticket_detail' ticket.pk %}">
+      <span>{{ ticket.closed_at|date:"j M Y" }}</span>
+      <strong>KSh {{ ticket.spent|floatformat:"-2g" }}</strong>
+    </a>
+  {% endfor %}
+</div>
+{% else %}
+  <p class="muted">No finished visits yet.</p>
+{% endif %}
+{% endblock %}

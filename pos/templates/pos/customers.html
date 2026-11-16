@@ -1,0 +1,42 @@
+{% extends "pos/base.html" %}
+{% block title %}Customers{% endblock %}
+
+{% block head %}
+<style>
+  .mlist { padding:4px 16px; }
+  .mrow { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--line); color:inherit; text-decoration:none; }
+  .mrow:last-child { border-bottom:0; }
+  .mrow:active { background:var(--accent-soft); }
+  .mrow .what { flex:1; min-width:0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2 style="margin-top:6px">Customers</h2>
+<a class="btn" href="{% url 'pos:customer_new' %}">+ Add a customer</a>
+
+<form method="get" style="margin-top:14px">
+  <input type="search" name="q" value="{{ query }}" placeholder="Search by name or phone" autocomplete="off">
+  <button class="btn" type="submit">Search</button>
+</form>
+
+{% if customers %}
+  <p class="muted" style="margin-top:12px">
+    {% if query %}{{ total }} found{% else %}{{ total }} customer{{ total|pluralize }}{% endif %}{% if limited %}. Showing the first {{ limit }}. Search to narrow it down.{% endif %}
+  </p>
+  <div class="card mlist">
+    {% for person in customers %}
+      <a class="mrow" href="{% url 'pos:customer_detail' person.pk %}">
+        <div class="what">
+          <strong>{{ person.full_name }}</strong>
+          <div class="muted">{{ person.phone }}</div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="muted" style="margin-top:12px">
+    {% if query %}Nobody found for "{{ query }}".{% else %}No customers yet. Most visitors can stay as walk-ins.{% endif %}
+  </p>
+{% endif %}
+{% endblock %}

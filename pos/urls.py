@@ -1,7 +1,7 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from . import views, views_manage
+from . import views, views_customers, views_manage, views_staff
 
 app_name = "pos"
 
@@ -39,6 +39,23 @@ urlpatterns = [
         "manage/services/<int:pk>/toggle/",
         views_manage.service_toggle,
         name="service_toggle",
+    ),
+        path("manage/stylists/", views_staff.stylist_list, name="stylist_list"),
+    path("manage/stylists/new/", views_staff.stylist_new, name="stylist_new"),
+    path("manage/stylists/<int:pk>/", views_staff.stylist_edit, name="stylist_edit"),
+    path(
+        "manage/stylists/<int:pk>/toggle/",
+        views_staff.stylist_toggle,
+        name="stylist_toggle",
+    ),
+        path("customers/", views_customers.customer_list, name="customer_list"),
+    path("customers/new/", views_customers.customer_new, name="customer_new"),
+    path("customers/<int:pk>/", views_customers.customer_detail, name="customer_detail"),
+    path("customers/<int:pk>/edit/", views_customers.customer_edit, name="customer_edit"),
+    path(
+        "customers/<int:pk>/ticket/",
+        views_customers.customer_ticket,
+        name="customer_ticket",
     ),
     path("reports/daily/", views.daily_report, name="daily_report"),
     path("reports/end-of-day/", views.end_of_day, name="end_of_day"),
