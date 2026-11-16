@@ -1,0 +1,47 @@
+{% extends "pos/base.html" %}
+{% block title %}{% if service %}Edit service{% else %}New service{% endif %}{% endblock %}
+
+{% block head %}
+<style>
+  .check { display:flex; align-items:center; gap:12px; margin:8px 0 16px; font-weight:600; }
+  .check input { width:26px; height:26px; min-height:0; margin:0; }
+  .back { display:inline-block; margin:2px 0 10px; color:var(--accent-dark); font-weight:600; text-decoration:none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<a class="back" href="{% url 'pos:service_list' %}">← Services</a>
+
+<div class="card">
+  <h2 style="margin-top:0">{% if service %}Edit {{ service_name }}{% else %}Add a service{% endif %}</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      {% if field.widget_type == "checkbox" %}
+        <label class="check">{{ field }} {{ field.label }}</label>
+        {{ field.errors }}
+      {% else %}
+        <div>
+          {{ field.label_tag }}
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endif %}
+    {% endfor %}
+    {% if service %}
+      <p class="muted">A new price applies to new tickets only. Old tickets keep their price.</p>
+    {% endif %}
+    <button class="btn" type="submit">Save</button>
+  </form>
+</div>
+
+{% if service %}
+<form method="post" action="{% url 'pos:service_toggle' service.pk %}">
+  {% csrf_token %}
+  <button class="btn" type="submit" style="background:#fff; color:var(--accent-dark); border:1px solid var(--line); box-shadow:none;">
+    {% if service.is_active %}Switch off (stop offering){% else %}Switch back on{% endif %}
+  </button>
+</form>
+{% endif %}
+{% endblock %}

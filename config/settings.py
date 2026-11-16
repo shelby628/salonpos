@@ -173,4 +173,14 @@ AUTHENTICATION_BACKENDS = [
 AXES_FAILURE_LIMIT = 5                              # wrong passwords allowed
 AXES_COOLOFF_TIME = 0.25                            # then locked for 0.25 hours = 15 minutes
 AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]   # counted per person AND device
-AXES_RESET_ON_SUCCESS = True                        # a correct login clears the count
+AXES_RESET_ON_SUCCESS = True  
+
+
+                      # a correct login clears the count
+
+
+# --- Faster tests: a quick password hasher, used ONLY when running tests ---
+import sys
+
+if "test" in sys.argv:
+    PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]                      

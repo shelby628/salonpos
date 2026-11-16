@@ -1,0 +1,36 @@
+{% extends "pos/base.html" %}
+{% block title %}Services and prices{% endblock %}
+
+{% block head %}
+<style>
+  .mlist { padding:4px 16px; }
+  .mrow { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--line); color:inherit; text-decoration:none; }
+  .mrow:last-child { border-bottom:0; }
+  .mrow:active { background:var(--accent-soft); }
+  .mrow .what { flex:1; min-width:0; }
+  .mrow .amt { font-weight:700; white-space:nowrap; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2 style="margin-top:6px">Services &amp; prices</h2>
+<a class="btn" href="{% url 'pos:service_new' %}">+ Add a service</a>
+<p class="muted" style="margin-top:10px">Tap a service to change its price. A new price applies to new tickets only. Old tickets keep their price.</p>
+
+{% for group in groups %}
+  <h3>{{ group.category.name }}{% if not group.category.is_active %} <span class="status">Off</span>{% endif %}</h3>
+  <div class="card mlist">
+    {% for service in group.services %}
+      <a class="mrow" href="{% url 'pos:service_edit' service.pk %}">
+        <div class="what">
+          <strong>{{ service.name }}</strong>
+          {% if not service.is_active %}<span class="status">Off</span>{% endif %}
+        </div>
+        <span class="amt">KSh {{ service.price|floatformat:"-2g" }}</span>
+      </a>
+    {% endfor %}
+  </div>
+{% empty %}
+  <p class="muted">No services yet. Tap "+ Add a service".</p>
+{% endfor %}
+{% endblock %}

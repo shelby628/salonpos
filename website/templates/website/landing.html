@@ -93,24 +93,7 @@
 
   <main class="wrap">
 
-    <section id="services">
-      <h2>Our services</h2>
-      <p class="sub">Prices start from the amounts below. The final price depends on the style.</p>
-
-      {% for category, items in groups.items %}
-        <div class="menu">
-          <h3>{{ category }}</h3>
-          {% for service in items %}
-            <div class="item">
-              <span class="name">{{ service.name }}</span>
-              <span class="price">from KSh {{ service.price|floatformat:"0g" }}</span>
-            </div>
-          {% endfor %}
-        </div>
-      {% empty %}
-        <p class="empty">Our price list is coming soon. Call us on {{ phone_display }}.</p>
-      {% endfor %}
-    </section>
+    
 
     <section id="visit">
       <h2>Visit us</h2>

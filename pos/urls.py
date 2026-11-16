@@ -1,7 +1,7 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from . import views
+from . import views, views_manage
 
 app_name = "pos"
 
@@ -9,7 +9,10 @@ urlpatterns = [
     path("", views.home, name="home"),
     path(
         "login/",
-        auth_views.LoginView.as_view(template_name="pos/login.html"),
+        auth_views.LoginView.as_view(
+            template_name="pos/login.html",
+            redirect_authenticated_user=True,
+        ),
         name="login",
     ),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
@@ -28,6 +31,14 @@ urlpatterns = [
         "tickets/<int:pk>/mpesa/<int:req_pk>/status/",
         views.mpesa_status,
         name="mpesa_status",
+    ),
+    path("manage/services/", views_manage.service_list, name="service_list"),
+    path("manage/services/new/", views_manage.service_new, name="service_new"),
+    path("manage/services/<int:pk>/", views_manage.service_edit, name="service_edit"),
+    path(
+        "manage/services/<int:pk>/toggle/",
+        views_manage.service_toggle,
+        name="service_toggle",
     ),
     path("reports/daily/", views.daily_report, name="daily_report"),
     path("reports/end-of-day/", views.end_of_day, name="end_of_day"),

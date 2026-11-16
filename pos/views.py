@@ -155,7 +155,7 @@ def ticket_close(request, pk):
     except ValidationError as error:
         messages.error(request, " ".join(error.messages))
         return redirect("pos:ticket_detail", pk=ticket.pk)
-    messages.success(request, f"Ticket #{ticket.pk} closed.")
+    messages.success(request, f"Ticket {ticket.pk} closed.")
     return redirect("pos:home")
 
 
@@ -168,7 +168,7 @@ def ticket_void(request, pk):
     except ValidationError as error:
         messages.error(request, " ".join(error.messages))
     else:
-        messages.success(request, f"Ticket #{ticket.pk} voided.")
+       messages.success(request, f"Ticket {ticket.pk} voided.")
     return redirect("pos:ticket_detail", pk=ticket.pk)
 
 
