@@ -20,7 +20,7 @@
     <p class="muted" style="margin:10px 0 0">Not counted yet: KSh {{ open_total|floatformat:"-2g" }} on tickets still open.</p>
   {% endif %}
 </div>
-
+{% include "pos/_takings_chart.html" %}
 <h3>Pay the stylists</h3>
 {% if stylist_rows %}
   <p class="muted">Still to pay: <strong>KSh {{ still_to_pay|floatformat:"-2g" }}</strong></p>

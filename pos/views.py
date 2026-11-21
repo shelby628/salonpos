@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.db import transaction
 from django.urls import reverse
+from .charts import takings_chart
 
 
 from mpesa.client import MpesaError
@@ -52,7 +53,12 @@ def home(request):
     return render(
         request,
         "pos/home.html",
-        {"open_tickets": open_tickets, "today": today, "today_date": today_date},
+                {
+            "open_tickets": open_tickets,
+            "today": today,
+            "today_date": today_date,
+            "chart": takings_chart(request.GET.get("days")),
+        },
     )
 
 
@@ -337,6 +343,7 @@ def end_of_day(request):
         "still_to_pay": still_to_pay,
         "open_total": open_total,
         "is_today": day == timezone.localdate(),
+        "chart": takings_chart(request.GET.get("days")),
     }
     return render(request, "pos/end_of_day.html", context)
 

@@ -1,0 +1,46 @@
+<style>
+  .tk-total { margin-top:6px; font-size:30px; font-weight:800; color:var(--green); line-height:1.1; }
+  .tk-bars { display:flex; gap:6px; margin-top:16px; }
+  .tk-thin { gap:3px; }
+  .tk-col { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; }
+  .tk-val { height:16px; font-size:11px; color:var(--muted); white-space:nowrap; }
+  .tk-plot { width:100%; height:110px; display:flex; flex-direction:column; justify-content:flex-end; }
+  .tk-bar { width:100%; min-height:3px; border-radius:6px 6px 0 0; background:var(--accent); }
+  .tk-bar.today { background:var(--green); }
+  .tk-bar.zero { background:var(--line); }
+  .tk-day { margin-top:6px; font-size:11px; color:var(--muted); }
+  .tk-range { display:flex; gap:8px; margin-top:14px; }
+  .tk-range a { flex:1; text-align:center; padding:8px 0; border-radius:10px; background:var(--bg); color:var(--accent-dark); font-weight:600; font-size:14px; text-decoration:none; }
+  .tk-range a.on { background:var(--accent); color:#fff; }
+</style>
+
+<div class="card">
+  <div class="row">
+    <strong>Takings per day</strong>
+    <span class="muted">Last {{ chart.days }} days</span>
+  </div>
+  <div class="tk-total">KSh {{ chart.total|floatformat:"-2g" }}</div>
+  <div class="muted">
+    {{ chart.tickets }} finished ticket{{ chart.tickets|pluralize }} · average KSh {{ chart.average|floatformat:"-2g" }} a day
+    {% if chart.best %}· best day {{ chart.best.day|date:"D j M" }} (KSh {{ chart.best.total|floatformat:"-2g" }}){% endif %}
+  </div>
+
+  <div class="tk-bars {% if chart.days > 14 %}tk-thin{% endif %}">
+    {% for row in chart.rows %}
+      <div class="tk-col" title="{{ row.day|date:'D j M' }}: KSh {{ row.total|floatformat:'-2g' }} from {{ row.tickets }} ticket{{ row.tickets|pluralize }}">
+        <span class="tk-val">{% if chart.days <= 14 %}{{ row.label }}{% endif %}</span>
+        <div class="tk-plot">
+          <div class="tk-bar{% if row.is_today %} today{% endif %}{% if not row.percent %} zero{% endif %}" style="height:{{ row.percent }}%"></div>
+        </div>
+        <span class="tk-day">{% if chart.days <= 7 %}{{ row.day|date:"D" }}{% else %}{{ row.day|date:"j" }}{% endif %}</span>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="tk-range">
+    {% for option in chart.options %}
+      <a href="?days={{ option }}{% if request.GET.date %}&amp;date={{ request.GET.date|urlencode }}{% endif %}" class="{% if option == chart.days %}on{% endif %}">{{ option }} days</a>
+    {% endfor %}
+  </div>
+  <p class="muted" style="margin:10px 0 0">Finished tickets only. Today is in green.</p>
+</div>

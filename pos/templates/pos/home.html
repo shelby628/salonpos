@@ -2,6 +2,7 @@
 {% block head %}<meta http-equiv="refresh" content="30">{% endblock %}
 {% block content %}
 {% include "pos/_today_strip.html" %}
+{% include "pos/_takings_chart.html" %}
 <form method="post" action="{% url 'pos:ticket_new' %}">
   {% csrf_token %}
   <button class="btn" type="submit"> New ticket</button>
