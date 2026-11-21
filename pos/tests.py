@@ -494,7 +494,7 @@ class LoginProtectionTests(TestCase):
         for _ in range(5):
             self.attempt("reception", "wrong")
         response = self.attempt("reception", PASSWORD)
-        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 429)
         self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_locking_one_account_does_not_lock_the_others(self):
