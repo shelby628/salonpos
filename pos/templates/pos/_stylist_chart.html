@@ -1,0 +1,44 @@
+<style>
+  .st-row { margin-top:14px; }
+  .st-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .st-name { font-weight:600; }
+  .st-money { font-weight:700; color:var(--green); white-space:nowrap; }
+  .st-track { height:12px; margin-top:6px; background:var(--bg); border-radius:6px; overflow:hidden; }
+  .st-fill { height:100%; background:var(--accent); border-radius:6px; }
+  .st-small { margin-top:4px; font-size:12px; color:var(--muted); }
+  .st-range { display:flex; gap:8px; margin-top:16px; }
+  .st-range a { flex:1; text-align:center; padding:8px 0; border-radius:10px; background:var(--bg); color:var(--accent-dark); font-weight:600; font-size:14px; text-decoration:none; }
+  .st-range a.on { background:var(--accent); color:#fff; }
+</style>
+
+<div class="card">
+  <div class="row">
+    <strong>Stylist earnings</strong>
+    <span class="muted">Last {{ stylist_chart.days }} days</span>
+  </div>
+  <div class="muted">
+    Brought in KSh {{ stylist_chart.total|floatformat:"-2g" }} · commission KSh {{ stylist_chart.commission|floatformat:"-2g" }}
+  </div>
+
+  {% for row in stylist_chart.rows %}
+    <div class="st-row">
+      <div class="st-top">
+        <span class="st-name">{{ row.name }}</span>
+        <span class="st-money">KSh {{ row.total|floatformat:"-2g" }}</span>
+      </div>
+      <div class="st-track"><div class="st-fill" style="width:{{ row.percent }}%"></div></div>
+      <div class="st-small">
+        {{ row.count }} service{{ row.count|pluralize }} · commission KSh {{ row.commission|floatformat:"-2g" }}
+      </div>
+    </div>
+  {% empty %}
+    <p class="muted" style="margin-top:14px">No finished tickets in this period yet.</p>
+  {% endfor %}
+
+  <div class="st-range">
+    {% for option in stylist_chart.options %}
+      <a href="?days={{ option }}{% if request.GET.date %}&amp;date={{ request.GET.date|urlencode }}{% endif %}" class="{% if option == stylist_chart.days %}on{% endif %}">{{ option }} days</a>
+    {% endfor %}
+  </div>
+  <p class="muted" style="margin:10px 0 0">Finished tickets only. Owner only.</p>
+</div>

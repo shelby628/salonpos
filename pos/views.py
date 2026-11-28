@@ -11,7 +11,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.db import transaction
 from django.urls import reverse
-from .charts import takings_chart
+from .charts import stylist_chart, takings_chart
 
 
 from mpesa.client import MpesaError
@@ -270,6 +270,7 @@ def daily_report(request):
         "total_commission": total_commission,
         "after_commission": revenue - total_commission,
         "price_changes": price_changes,
+        "stylist_chart": stylist_chart(request.GET.get("days")),
     }
     return render(request, "pos/daily_report.html", context)
 

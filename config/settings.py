@@ -184,3 +184,42 @@ import sys
 
 if "test" in sys.argv:
     PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]                      
+
+# --- Logging: the app's diary ---
+if "test" not in sys.argv:
+    LOG_DIR = BASE_DIR / "logs"
+    LOG_DIR.mkdir(exist_ok=True)
+
+    LOGGING = {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "formatters": {
+            "plain": {
+                "format": "{asctime} {levelname} {name}: {message}",
+                "style": "{",
+            },
+        },
+        "handlers": {
+            "console": {"class": "logging.StreamHandler", "formatter": "plain"},
+            "file": {
+                "class": "logging.handlers.RotatingFileHandler",
+                "filename": LOG_DIR / "salonpos.log",
+                "maxBytes": 1_000_000,
+                "backupCount": 5,
+                "formatter": "plain",
+                "encoding": "utf-8",
+            },
+        },
+        "loggers": {
+            "mpesa": {
+                "handlers": ["console", "file"],
+                "level": "INFO",
+                "propagate": False,
+            },
+            "django": {
+                "handlers": ["console", "file"],
+                "level": "WARNING",
+                "propagate": False,
+            },
+        },
+    }    

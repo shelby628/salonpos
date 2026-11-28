@@ -13,7 +13,7 @@ from config.test_helpers import (
     make_ticket,
     make_user,
 )
-from pos.charts import takings_chart
+from pos.charts import stylist_chart, takings_chart
 from pos.tests import closed_ticket
 from sales.models import Ticket
 
@@ -118,3 +118,83 @@ class ChartScreenTests(TestCase):
     def test_the_receptionist_still_cannot_open_end_of_day(self):
         self.client.force_login(self.reception, backend=MODEL_BACKEND)
         self.assertEqual(self.client.get(reverse("pos:end_of_day")).status_code, 403)
+
+
+
+        from pos.charts import stylist_chart
+
+
+class StylistChartTests(TestCase):
+    def setUp(self):
+        self.owner = make_owner()
+        self.reception = make_user("reception")
+        self.mary = make_stylist("mary")
+        self.jane = make_stylist("jane")
+
+    def finish(self, stylist, amount, days_ago=0):
+        ticket = closed_ticket(self.reception, stylist, amount)
+        if days_ago:
+            Ticket.objects.filter(pk=ticket.pk).update(
+                closed_at=timezone.now() - timedelta(days=days_ago)
+            )
+        return ticket
+
+    def test_each_stylist_is_added_up_and_biggest_comes_first(self):
+        self.finish(self.mary, "300.00")
+        self.finish(self.mary, "200.00")
+        self.finish(self.jane, "1000.00")
+        chart = stylist_chart(7)
+        self.assertEqual([r["name"] for r in chart["rows"]], [str(self.jane), str(self.mary)])
+        self.assertEqual(chart["rows"][0]["total"], Decimal("1000.00"))
+        self.assertEqual(chart["rows"][1]["total"], Decimal("500.00"))
+        self.assertEqual(chart["rows"][1]["count"], 2)
+        self.assertEqual(chart["total"], Decimal("1500.00"))
+
+    def test_commission_matches_the_items(self):
+        ticket = self.finish(self.mary, "300.00")
+        expected = sum(i.commission_amount for i in ticket.items.all())
+        self.assertEqual(stylist_chart(7)["rows"][0]["commission"], expected)
+        self.assertGreater(expected, 0)
+
+    def test_open_and_voided_tickets_are_not_counted(self):
+        open_ticket = make_ticket(self.reception)
+        add_item(open_ticket, self.mary, charged="700.00")
+        voided = self.finish(self.mary, "900.00")
+        voided.void(self.owner, "Made by mistake")
+        self.finish(self.jane, "300.00")
+        chart = stylist_chart(7)
+        self.assertEqual(len(chart["rows"]), 1)
+        self.assertEqual(chart["total"], Decimal("300.00"))
+
+    def test_the_window_depends_on_the_choice_of_days(self):
+        self.finish(self.mary, "900.00", days_ago=10)
+        self.assertEqual(stylist_chart(7)["rows"], [])
+        self.assertEqual(stylist_chart(14)["total"], Decimal("900.00"))
+
+    def test_bad_days_fall_back_to_seven(self):
+        for raw in (None, "", "abc", "999", "-3"):
+            with self.subTest(raw=raw):
+                self.assertEqual(stylist_chart(raw)["days"], 7)
+
+    def test_bars_are_in_proportion(self):
+        self.finish(self.jane, "1000.00")
+        self.finish(self.mary, "500.00")
+        rows = stylist_chart(7)["rows"]
+        self.assertEqual(rows[0]["percent"], 100)
+        self.assertEqual(rows[1]["percent"], 50)
+
+    def test_an_empty_shop_shows_a_message(self):
+        self.client.force_login(self.owner, backend=MODEL_BACKEND)
+        response = self.client.get(reverse("pos:daily_report"))
+        self.assertContains(response, "Stylist earnings")
+        self.assertContains(response, "No finished tickets in this period yet.")
+
+    def test_only_the_owner_can_see_it(self):
+        self.finish(self.mary, "300.00")
+        self.client.force_login(self.owner, backend=MODEL_BACKEND)
+        response = self.client.get(reverse("pos:daily_report"), {"days": "14"})
+        self.assertContains(response, "Stylist earnings")
+        self.assertEqual(response.context["stylist_chart"]["days"], 14)
+        self.client.force_login(self.reception, backend=MODEL_BACKEND)
+        self.assertEqual(self.client.get(reverse("pos:daily_report")).status_code, 403)
+        self.assertNotContains(self.client.get(reverse("pos:home")), "Stylist earnings")

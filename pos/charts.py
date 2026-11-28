@@ -85,3 +85,52 @@ def takings_chart(raw_days=None):
         "best": best,
         "tickets": sum(row["tickets"] for row in rows),
     }
+def _clean_days(raw_days):
+    try:
+        days = int(raw_days)
+    except (TypeError, ValueError):
+        return 7
+    return days if days in ALLOWED_DAYS else 7
+
+
+def stylist_chart(raw_days=None):
+    """Money each stylist brought in from finished tickets, biggest first."""
+    days = _clean_days(raw_days)
+    today = timezone.localdate()
+    start = today - timedelta(days=days - 1)
+
+    items = TicketItem.objects.filter(
+        ticket__status=Ticket.Status.PAID,
+        ticket__closed_at__date__gte=start,
+        ticket__closed_at__date__lte=today,
+    ).select_related("stylist")
+
+    data = {}
+    for item in items:
+        row = data.setdefault(
+            item.stylist_id,
+            {
+                "name": str(item.stylist),
+                "total": Decimal("0.00"),
+                "commission": Decimal("0.00"),
+                "count": 0,
+                "percent": 0,
+            },
+        )
+        row["total"] += item.amount_charged
+        row["commission"] += item.commission_amount
+        row["count"] += 1
+
+    rows = sorted(data.values(), key=lambda r: r["total"], reverse=True)
+    top = rows[0]["total"] if rows else Decimal("0")
+    if top > 0:
+        for row in rows:
+            row["percent"] = max(3, int(row["total"] / top * 100))
+
+    return {
+        "days": days,
+        "options": ALLOWED_DAYS,
+        "rows": rows,
+        "total": sum((r["total"] for r in rows), Decimal("0.00")),
+        "commission": sum((r["commission"] for r in rows), Decimal("0.00")),
+    }
