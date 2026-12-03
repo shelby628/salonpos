@@ -95,17 +95,23 @@ class Ticket(models.Model):
 
     def void(self, user, reason):
         reason = (reason or "").strip()
-        if self.status == self.Status.VOID:
-            raise ValidationError("This ticket is already void.")
-        if len(reason) < 5:
-            raise ValidationError("Please give a reason (at least 5 characters).")
-        self.status = self.Status.VOID
-        self.voided_at = timezone.now()
-        self.voided_by = user
-        self.void_reason = reason[:200]
-        self.save(
-            update_fields=["status", "voided_at", "voided_by", "void_reason"]
-        )
+        with transaction.atomic():
+            Ticket.objects.select_for_update().get(pk=self.pk)
+            self.refresh_from_db()
+
+            if self.status == self.Status.VOID:
+                raise ValidationError("This ticket is already void.")
+            if len(reason) < 5:
+                raise ValidationError(
+                    "Please give a reason (at least 5 characters)."
+                )
+            self.status = self.Status.VOID
+            self.voided_at = timezone.now()
+            self.voided_by = user
+            self.void_reason = reason[:200]
+            self.save(
+                update_fields=["status", "voided_at", "voided_by", "void_reason"]
+            )
 
     def __str__(self):
         return f"Ticket #{self.pk}"

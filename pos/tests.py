@@ -168,7 +168,7 @@ class TicketScreenTests(ScreenCase):
         self.assertEqual(Payment.objects.count(), 0)
         self.assertContains(response, "more than the balance")
 
-        def test_paying_the_same_balance_twice_is_refused(self):
+    def test_paying_the_same_balance_twice_is_refused(self):
         self.add_service()
         self.pay("300.00")
         response = self.pay("300.00")  # the double tap
@@ -259,6 +259,15 @@ class VoidScreenTests(ScreenCase):
         self.client.post(self.void_url, {"reason": "no"})
         self.ticket.refresh_from_db()
         self.assertEqual(self.ticket.status, Ticket.Status.OPEN)
+    def test_voiding_twice_keeps_the_first_void(self):
+        stale = Ticket.objects.get(pk=self.ticket.pk)  # second tap loaded early
+        self.ticket.void(self.owner, "Made by mistake")
+
+        with self.assertRaises(ValidationError):
+            stale.void(self.owner, "Second reason here")
+
+        self.ticket.refresh_from_db()
+        self.assertEqual(self.ticket.void_reason, "Made by mistake")   
 
     def test_receptionist_cannot_void(self):
         self.login(self.reception)
