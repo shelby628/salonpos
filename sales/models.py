@@ -3,7 +3,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.db.models import Sum
 from django.utils import timezone
 
@@ -74,18 +74,24 @@ class Ticket(models.Model):
         return self.total - self.amount_paid
 
     def close(self, user):
-        if self.status != self.Status.OPEN:
-            raise ValidationError("Only open tickets can be closed.")
-        if not self.items.exists():
-            raise ValidationError("Add at least one service before closing.")
-        if self.balance != 0:
-            raise ValidationError(
-                f"Balance is KSh {self.balance}. Take full payment first."
-            )
-        self.status = self.Status.PAID
-        self.closed_at = timezone.now()
-        self.closed_by = user
-        self.save(update_fields=["status", "closed_at", "closed_by"])
+        with transaction.atomic():
+            # Take the lock first, then re-read this ticket so every
+            # check below uses fresh data, not what we loaded earlier.
+            Ticket.objects.select_for_update().get(pk=self.pk)
+            self.refresh_from_db()
+
+            if self.status != self.Status.OPEN:
+                raise ValidationError("Only open tickets can be closed.")
+            if not self.items.exists():
+                raise ValidationError("Add at least one service before closing.")
+            if self.balance != 0:
+                raise ValidationError(
+                    f"Balance is KSh {self.balance}. Take full payment first."
+                )
+            self.status = self.Status.PAID
+            self.closed_at = timezone.now()
+            self.closed_by = user
+            self.save(update_fields=["status", "closed_at", "closed_by"])
 
     def void(self, user, reason):
         reason = (reason or "").strip()
