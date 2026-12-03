@@ -134,7 +134,14 @@ class TicketScreenTests(ScreenCase):
             {"method": method, "amount": amount, **extra},
             follow=True,
         )
-
+    def test_adding_a_service_to_a_closed_ticket_is_refused(self):
+        self.add_service()
+        self.pay("300.00")
+        self.ticket.refresh_from_db()
+        self.ticket.close(self.reception)
+        self.add_service(price="200.00", charged="200.00")
+        self.assertEqual(TicketItem.objects.count(), 1)
+        
     def test_adding_a_service(self):
         response = self.add_service()
         self.assertRedirects(response, self.url, fetch_redirect_response=False)

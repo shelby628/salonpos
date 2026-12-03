@@ -75,16 +75,19 @@ def ticket_detail(request, pk):
     is_open = ticket.status == Ticket.Status.OPEN
 
     if request.method == "POST":
-        if not is_open:
-            messages.error(request, "This ticket is closed. No more services can be added.")
-            return redirect("pos:ticket_detail", pk=ticket.pk)
-        form = TicketItemForm(request.POST)
-        if form.is_valid():
-            item = form.save(commit=False)
-            item.ticket = ticket
-            item.save()
-            messages.success(request, f"Added {item.service.name}.")
-            return redirect("pos:ticket_detail", pk=ticket.pk)
+        with transaction.atomic():
+            Ticket.objects.select_for_update().get(pk=ticket.pk)
+            ticket.refresh_from_db()
+            if ticket.status != Ticket.Status.OPEN:
+                messages.error(request, "This ticket is closed. No more services can be added.")
+                return redirect("pos:ticket_detail", pk=ticket.pk)
+            form = TicketItemForm(request.POST)
+            if form.is_valid():
+                item = form.save(commit=False)
+                item.ticket = ticket
+                item.save()
+                messages.success(request, f"Added {item.service.name}.")
+                return redirect("pos:ticket_detail", pk=ticket.pk)
     else:
         form = TicketItemForm()
 
