@@ -2,6 +2,7 @@ from decimal import Decimal
 from unittest.mock import patch
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -166,6 +167,40 @@ class TicketScreenTests(ScreenCase):
         response = self.pay("400.00")
         self.assertEqual(Payment.objects.count(), 0)
         self.assertContains(response, "more than the balance")
+
+        def test_paying_the_same_balance_twice_is_refused(self):
+        self.add_service()
+        self.pay("300.00")
+        response = self.pay("300.00")  # the double tap
+        self.assertEqual(Payment.objects.count(), 1)
+        self.assertEqual(self.ticket.balance, Decimal("0.00"))
+        self.assertContains(response, "more than the balance")
+
+    def test_closing_twice_keeps_the_first_closing(self):
+        self.add_service()
+        self.pay("300.00")
+        close_url = reverse("pos:ticket_close", args=[self.ticket.pk])
+        self.client.post(close_url)
+        self.ticket.refresh_from_db()
+        first_time = self.ticket.closed_at
+
+        response = self.client.post(close_url, follow=True)  # the double tap
+        self.ticket.refresh_from_db()
+        self.assertEqual(self.ticket.closed_at, first_time)
+        self.assertEqual(self.ticket.closed_by, self.reception)
+        self.assertContains(response, "Only open tickets can be closed")
+
+    def test_a_stale_copy_of_the_ticket_cannot_close_it_again(self):
+        self.add_service()
+        self.pay("300.00")
+        stale = Ticket.objects.get(pk=self.ticket.pk)  # second tap loaded early
+        self.ticket.close(self.reception)  # first tap finishes first
+
+        with self.assertRaises(ValidationError):
+            stale.close(self.owner)
+
+        self.ticket.refresh_from_db()
+        self.assertEqual(self.ticket.closed_by, self.reception)    
 
     def test_closing_with_a_balance_is_refused(self):
         self.add_service()
