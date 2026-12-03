@@ -135,20 +135,25 @@ def item_remove(request, pk, item_pk):
 @front_desk
 @require_POST
 def payment_add(request, pk):
-    ticket = get_object_or_404(Ticket, pk=pk, status=Ticket.Status.OPEN)
-    form = PaymentForm(request.POST, instance=Payment(ticket=ticket))
-    if form.is_valid():
-        payment = form.save(commit=False)
-        payment.received_by = request.user
-        payment.save()
-        messages.success(
-            request,
-            f"Recorded {payment.get_method_display()} KSh {payment.amount}.",
+    with transaction.atomic():
+        ticket = get_object_or_404(
+            Ticket.objects.select_for_update(),
+            pk=pk,
+            status=Ticket.Status.OPEN,
         )
-    else:
-        for errors in form.errors.values():
-            for error in errors:
-                messages.error(request, error)
+        form = PaymentForm(request.POST, instance=Payment(ticket=ticket))
+        if form.is_valid():
+            payment = form.save(commit=False)
+            payment.received_by = request.user
+            payment.save()
+            messages.success(
+                request,
+                f"Recorded {payment.get_method_display()} KSh {payment.amount}.",
+            )
+        else:
+            for errors in form.errors.values():
+                for error in errors:
+                    messages.error(request, error)
     return redirect("pos:ticket_detail", pk=ticket.pk)
 
 
