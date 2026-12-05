@@ -141,7 +141,17 @@ class TicketScreenTests(ScreenCase):
         self.ticket.close(self.reception)
         self.add_service(price="200.00", charged="200.00")
         self.assertEqual(TicketItem.objects.count(), 1)
-        
+
+    def test_removing_a_paid_for_service_is_refused(self):
+        self.add_service()
+        self.pay("300.00")
+        item = TicketItem.objects.get()
+        self.client.post(
+            reverse("pos:item_remove", args=[self.ticket.pk, item.pk])
+        )
+        self.assertEqual(TicketItem.objects.count(), 1)
+
+
     def test_adding_a_service(self):
         response = self.add_service()
         self.assertRedirects(response, self.url, fetch_redirect_response=False)
