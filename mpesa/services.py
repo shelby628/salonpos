@@ -175,6 +175,9 @@ def apply_callback(data):
     request.result_desc = str(callback.get("ResultDesc", ""))[:255]
 
     if code == 0:
+        request.ticket = Ticket.objects.select_for_update().get(
+            pk=request.ticket_id
+        )
         details = _metadata(callback)
         receipt = str(details.get("MpesaReceiptNumber", "")).strip().upper()
         _record_payment(request, details.get("Amount"), receipt)
