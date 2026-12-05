@@ -19,8 +19,16 @@
       <span class="muted">Receipt {{ req.mpesa_receipt|default:"none" }}</span>
       <span class="muted">Sent by {{ req.requested_by }}</span>
     </div>
-    <p class="muted" style="margin:10px 0 0">Reason: {{ req.result_desc }}</p>
-    <a class="btn" style="margin-top:10px" href="{% url 'pos:ticket_detail' req.ticket.pk %}">Open ticket {{ req.ticket.pk }}</a>
+    <p class="muted" style="ma    <form method="post" action="{% url 'pos:mpesa_resolve' req.pk %}" style="margin-top:10px"
+          onsubmit="this.querySelector('button').disabled = true;">
+      {% csrf_token %}
+      <label for="note-{{ req.pk }}">What did you do about it?</label>
+      <input type="text" id="note-{{ req.pk }}" name="note" maxlength="255"
+             placeholder="e.g. test payment, or refunded KSh 300 by M-Pesa" required>
+      <button class="btn btn-green" type="submit">Mark as resolved</button>
+    </form>
+    <a class="btn" style="margin-top:10px" href="{% url 'pos:ticket_detail' req.ticket.pk %}">Open ticket {{ req.ticket.pk }}</a>  rgin:10px 0 0">Reason: {{ req.result_desc }}</p>
+
   </div>
 {% empty %}
   <p class="muted">Nothing to review. Every M-Pesa payment has been recorded.</p>

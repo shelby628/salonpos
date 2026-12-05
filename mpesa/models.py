@@ -52,6 +52,17 @@ class MpesaRequest(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    # Filled in when the owner deals with a payment flagged "needs review"
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    resolved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="mpesa_resolutions",
+    )
+    resolution_note = models.CharField(max_length=255, blank=True)
+
     class Meta:
         ordering = ["-created_at"]
         constraints = [

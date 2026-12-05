@@ -231,11 +231,41 @@ def _money(queryset, field):
 @owner_only
 def mpesa_review(request):
     review_list = (
-        MpesaRequest.objects.filter(status=MpesaRequest.Status.REVIEW)
+               MpesaRequest.objects.filter(
+            status=MpesaRequest.Status.REVIEW, resolved_at__isnull=True
+        )
         .select_related("ticket", "requested_by")
         .order_by("created_at")
     )
     return render(request, "pos/mpesa_review.html", {"review_list": review_list})
+
+
+@owner_only
+@require_POST
+def mpesa_resolve(request, pk):
+    note = request.POST.get("note", "").strip()[:255]
+    if not note:
+        messages.error(request, "Please write a short note about what you did.")
+        return redirect("pos:mpesa_review")
+
+    with transaction.atomic():
+        mpesa = get_object_or_404(MpesaRequest.objects.select_for_update(), pk=pk)
+        if mpesa.status != MpesaRequest.Status.REVIEW or mpesa.resolved_at:
+            messages.error(request, "That payment has already been dealt with.")
+        else:
+            mpesa.resolved_at = timezone.now()
+            mpesa.resolved_by = request.user
+            mpesa.resolution_note = note
+            mpesa.save(
+                update_fields=[
+                    "resolved_at",
+                    "resolved_by",
+                    "resolution_note",
+                    "updated_at",
+                ]
+            )
+            messages.success(request, "Marked as resolved.")
+    return redirect("pos:mpesa_review")
 
 
 @owner_only

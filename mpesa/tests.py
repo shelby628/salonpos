@@ -3,6 +3,7 @@ from decimal import Decimal
 from unittest.mock import patch
 
 from django.test import Client, TestCase, override_settings
+from django.urls import reverse
 
 from config.test_helpers import (
     add_item,
@@ -299,3 +300,39 @@ class CallbackViewTests(WaitingRequestCase):
 
     def test_json_that_is_not_an_object_is_rejected(self):
         self.assertEqual(self.post("[1, 2, 3]").status_code, 400)
+
+class ResolveReviewTests(WaitingRequestCase):
+    """The owner's "Mark as resolved" button on the review page."""
+
+    def setUp(self):
+        super().setUp()
+        self.request.status = MpesaRequest.Status.REVIEW
+        self.request.save()
+        self.url = reverse("pos:mpesa_resolve", args=[self.request.pk])
+
+    def test_owner_can_resolve_with_a_note(self):
+        self.client.force_login(self.owner)
+        self.client.post(self.url, {"note": "test payment"})
+        request = self.reload()
+        self.assertIsNotNone(request.resolved_at)
+        self.assertEqual(request.resolved_by, self.owner)
+        self.assertEqual(request.resolution_note, "test payment")
+        response = self.client.get(reverse("pos:mpesa_review"))
+        self.assertEqual(len(response.context["review_list"]), 0)
+
+    def test_receptionist_cannot_resolve(self):
+        self.client.force_login(self.reception)
+        response = self.client.post(self.url, {"note": "sneaky"})
+        self.assertEqual(response.status_code, 403)
+        self.assertIsNone(self.reload().resolved_at)
+
+    def test_an_empty_note_is_refused(self):
+        self.client.force_login(self.owner)
+        self.client.post(self.url, {"note": "   "})
+        self.assertIsNone(self.reload().resolved_at)
+
+    def test_resolving_twice_keeps_the_first_note(self):
+        self.client.force_login(self.owner)
+        self.client.post(self.url, {"note": "first note"})
+        self.client.post(self.url, {"note": "second note"})
+        self.assertEqual(self.reload().resolution_note, "first note")        

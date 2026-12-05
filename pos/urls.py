@@ -61,4 +61,9 @@ urlpatterns = [
     path("reports/end-of-day/", views.end_of_day, name="end_of_day"),
     path("reports/payout/", views.payout_add, name="payout_add"),
     path("reports/mpesa-review/", views.mpesa_review, name="mpesa_review"),
+    path(
+        "reports/mpesa-review/<int:pk>/resolve/",
+        views.mpesa_resolve,
+        name="mpesa_resolve",
+    ),
 ]
