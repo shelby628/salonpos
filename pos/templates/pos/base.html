@@ -100,7 +100,8 @@
     <div class="who">Signed in as {{ user.get_username }}</div>
         <a href="{% url 'pos:customer_list' %}">Customers</a>
     {% if user.role == "owner" %}  {# <-- change "owner" if your owner's role word is different #}
-      <a href="{% url 'pos:daily_report' %}">Daily report</a>
+            <a href="{% url 'pos:daily_report' %}">Daily report</a>
+      <a href="{% url 'pos:mpesa_review' %}">M-Pesa to review</a>
             <a href="{% url 'pos:service_list' %}">Services &amp; prices</a>
       <a href="{% url 'pos:stylist_list' %}">Stylists</a>
       <a href="{% url 'admin:index' %}">Admin: customers, categories</a>
