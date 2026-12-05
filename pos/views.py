@@ -121,17 +121,22 @@ def ticket_detail(request, pk):
 @front_desk
 @require_POST
 def item_remove(request, pk, item_pk):
-    ticket = get_object_or_404(Ticket, pk=pk, status=Ticket.Status.OPEN)
-    item = get_object_or_404(ticket.items, pk=item_pk)
-    if ticket.total - item.amount_charged < ticket.amount_paid:
-        messages.error(
-            request,
-            "You can't remove this service because payments already taken "
-            "would be more than the new total.",
+    with transaction.atomic():
+        ticket = get_object_or_404(
+            Ticket.objects.select_for_update(),
+            pk=pk,
+            status=Ticket.Status.OPEN,
         )
-    else:
-        item.delete()
-        messages.success(request, f"Removed {item.service.name}.")
+        item = get_object_or_404(ticket.items, pk=item_pk)
+        if ticket.total - item.amount_charged < ticket.amount_paid:
+            messages.error(
+                request,
+                "You can't remove this service because payments already taken "
+                "would be more than the new total.",
+            )
+        else:
+            item.delete()
+            messages.success(request, f"Removed {item.service.name}.")
     return redirect("pos:ticket_detail", pk=ticket.pk)
 
 
@@ -222,6 +227,15 @@ def mpesa_status(request, pk, req_pk):
 
 def _money(queryset, field):
     return queryset.aggregate(total=Sum(field))["total"] or Decimal("0.00")
+
+@owner_only
+def mpesa_review(request):
+    review_list = (
+        MpesaRequest.objects.filter(status=MpesaRequest.Status.REVIEW)
+        .select_related("ticket", "requested_by")
+        .order_by("created_at")
+    )
+    return render(request, "pos/mpesa_review.html", {"review_list": review_list})
 
 
 @owner_only

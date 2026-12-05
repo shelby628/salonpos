@@ -1,0 +1,28 @@
+{% extends "pos/base.html" %}
+{% block title %}M-Pesa to review{% endblock %}
+
+{% block content %}
+<h2>M-Pesa payments to review</h2>
+<p class="muted">The customer's money reached the till, but the system did not record it on the ticket. Look at each one and decide what to do.</p>
+
+{% for req in review_list %}
+  <div class="card">
+    <div class="row">
+      <strong>KSh {{ req.amount|floatformat:"-2g" }}</strong>
+      <span class="muted">{{ req.created_at|date:"j M Y, H:i" }}</span>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <span class="muted">Ticket {{ req.ticket.pk }}</span>
+      <span class="muted">Phone {{ req.phone }}</span>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <span class="muted">Receipt {{ req.mpesa_receipt|default:"none" }}</span>
+      <span class="muted">Sent by {{ req.requested_by }}</span>
+    </div>
+    <p class="muted" style="margin:10px 0 0">Reason: {{ req.result_desc }}</p>
+    <a class="btn" style="margin-top:10px" href="{% url 'pos:ticket_detail' req.ticket.pk %}">Open ticket {{ req.ticket.pk }}</a>
+  </div>
+{% empty %}
+  <p class="muted">Nothing to review. Every M-Pesa payment has been recorded.</p>
+{% endfor %}
+{% endblock %}
