@@ -1,22 +1,18 @@
-{% load static %}<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <title>Express Salon · Kawangware, Nairobi</title>
-  <meta name="description" content="Express Salon in Kawangware, Nairobi. Hair and nails. Open daily 7am to 11pm. Call or WhatsApp 0707 887 162.">
+  <title>Salon POS for Kenyan salons · M-Pesa, commissions, daily takings</title>
+  <meta name="description" content="A simple point-of-sale system for Kenyan salons. Tickets, M-Pesa payments, stylist commission and an end-of-day report. Used daily at Express Salon, Kawangware.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg:#ffffff;
-      --ink:#1d1a1c;
-      --muted:#77707a;
-      --line:#ebe7e9;
-      --accent:#8c2a58;
-      --soft:#f7f3f5;
+      --bg:#ffffff; --ink:#1d1a1c; --muted:#77707a; --line:#ebe7e9;
+      --accent:#8c2a58; --soft:#f7f3f5;
       --serif:"Playfair Display",Georgia,serif;
       --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     }
@@ -26,52 +22,46 @@
     a { color:inherit; }
     .wrap { max-width:1000px; margin:0 auto; padding:0 24px; }
 
-    /* Top bar */
     .nav { display:flex; justify-content:space-between; align-items:center; padding:22px 0; }
-    .brand { font-family:var(--serif); font-weight:600; font-size:22px; text-decoration:none; letter-spacing:.2px; }
+    .brand { font-family:var(--serif); font-weight:600; font-size:21px; text-decoration:none; }
     .nav-links a { margin-left:24px; font-size:15px; color:var(--muted); text-decoration:none; }
     .nav-links a:hover { color:var(--ink); }
 
-    /* Intro */
-    .intro { display:grid; gap:40px; align-items:center; padding:36px 0 72px; }
-    @media (min-width:860px) { .intro { grid-template-columns:1fr 1.1fr; gap:72px; padding:56px 0 96px; } }
+    .intro { padding:56px 0 80px; max-width:760px; }
     .eyebrow { margin:0 0 14px; font-size:13px; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); font-weight:500; }
-    h1 { margin:0; font-family:var(--serif); font-weight:500; font-size:clamp(38px,7vw,60px); line-height:1.1; }
-    .lead { margin:18px 0 0; color:var(--muted); max-width:30ch; }
-    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
+    h1 { margin:0; font-family:var(--serif); font-weight:500; font-size:clamp(36px,6.5vw,58px); line-height:1.1; }
+    .lead { margin:20px 0 0; color:var(--muted); font-size:19px; max-width:46ch; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:30px; }
     .btn { display:inline-flex; align-items:center; justify-content:center; min-height:50px; padding:12px 26px; border-radius:999px; font:500 16px var(--sans); text-decoration:none; border:1px solid var(--ink); }
     .btn-solid { background:var(--ink); color:#fff; }
     .btn-line { background:transparent; color:var(--ink); }
     .btn:active { transform:translateY(1px); }
-    .photo img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:6px; }
 
-    /* Sections */
     section { padding:64px 0; border-top:1px solid var(--line); }
     h2 { margin:0 0 6px; font-family:var(--serif); font-weight:500; font-size:32px; }
     .sub { margin:0 0 36px; color:var(--muted); font-size:15px; }
 
-    /* Services */
-    .menu { display:grid; gap:44px; }
-    @media (min-width:760px) { .menu { grid-template-columns:1fr 1fr; gap:56px; } }
-    .menu h3 { margin:0 0 12px; font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-weight:600; }
-    .menu ul { list-style:none; margin:0; padding:0; }
-    .menu li { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--line); }
-    .menu li span:last-child { white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .features { display:grid; gap:36px 56px; }
+    @media (min-width:760px) { .features { grid-template-columns:1fr 1fr; } }
+    .features h3 { margin:0 0 6px; font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-weight:600; }
+    .features p { margin:0; }
 
-    /* Visit */
-    .visit { display:grid; gap:28px; }
-    @media (min-width:760px) { .visit { grid-template-columns:repeat(3,1fr); } }
-    .visit h3 { margin:0 0 4px; font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); font-weight:500; }
-    .visit p { margin:0; font-size:19px; }
+    .steps { display:grid; gap:28px; }
+    @media (min-width:760px) { .steps { grid-template-columns:repeat(3,1fr); } }
+    .steps .n { font-family:var(--serif); font-size:30px; color:var(--accent); }
+    .steps p { margin:4px 0 0; }
 
-    /* Photo strip: more photos go here later */
-    .strip { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); }
-    .strip img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:6px; }
+    .shots { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+    .shot { background:var(--soft); border:1px dashed var(--line); border-radius:6px; aspect-ratio:9/14; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:14px; text-align:center; padding:16px; }
+
+    .proof { background:var(--soft); border-radius:6px; padding:28px; }
+    .proof p { margin:0; font-size:19px; }
+
+    .contact p { margin:0 0 20px; max-width:50ch; }
 
     footer { padding:32px 0 20px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
     footer a { color:var(--muted); }
 
-    /* Phone call bar */
     .bar { position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; gap:10px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.96); border-top:1px solid var(--line); }
     .bar .btn { flex:1; min-height:46px; padding:8px; font-size:15px; border-radius:10px; }
     @media (min-width:760px) { .bar { display:none; } body { padding-bottom:0; } }
@@ -80,69 +70,95 @@
 <body>
   <div class="wrap">
     <header class="nav">
-      <a class="brand" href="#top">Express Salon</a>
+      <a class="brand" href="#top">Salon POS</a>
       <nav class="nav-links">
-        <a href="#services">Services</a>
-        <a href="#visit">Visit</a>
+        <a href="#features">What it does</a>
+        <a href="#demo">Demo</a>
+        <a href="#contact">Contact</a>
         <a href="{% url 'pos:login' %}">Staff sign in</a>
       </nav>
     </header>
 
     <div class="intro" id="top">
-      <div>
-        <p class="eyebrow">Kawangware · Nairobi</p>
-        <h1>Hair and nails, done with care.</h1>
-        <p class="lead">Walk in any day. No booking needed.</p>
-        <div class="actions">
-          <a class="btn btn-solid" href="tel:{{ phone_tel }}">Call {{ phone_display }}</a>
-          <a class="btn btn-line" href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener">WhatsApp</a>
-        </div>
-      </div>
-      <div class="photo">
-        <img src="{% static 'website/hero.jpg' %}" alt="Express Salon, Kawangware" width="1600" height="900">
+      <p class="eyebrow">For salon owners in Kenya</p>
+      <h1>Know what your salon earned today, and what each stylist is owed.</h1>
+      <p class="lead">A simple till for your salon. Tickets, cash and M-Pesa payments, stylist commission and an end-of-day report, on a phone or computer.</p>
+      <div class="actions">
+        <a class="btn btn-solid" href="https://wa.me/{{ whatsapp_number }}?text=Hello%2C%20I%27d%20like%20to%20see%20the%20Salon%20POS." target="_blank" rel="noopener">Message us on WhatsApp</a>
+        <a class="btn btn-line" href="#demo">See the demo</a>
       </div>
     </div>
 
-    {% if groups %}
-    <section id="services">
-      <h2>Services</h2>
-      <p class="sub">Prices in Kenyan shillings.</p>
-      <div class="menu">
-        {% for category, items in groups.items %}
+    <section id="features">
+      <h2>What it does</h2>
+      <p class="sub">Built for how a Kenyan salon actually works.</p>
+      <div class="features">
         <div>
-          <h3>{{ category }}</h3>
-          <ul>
-            {% for service in items %}
-            <li><span>{{ service.name }}</span><span>KSh {{ service.price|floatformat:"-2g" }}</span></li>
-            {% endfor %}
-          </ul>
+          <h3>Tickets</h3>
+          <p>Open a ticket for each customer, add services and the stylist who did them, and close it when it is paid. A ticket cannot be paid twice or closed twice.</p>
         </div>
-        {% endfor %}
+        <div>
+          <h3>M-Pesa and cash</h3>
+          <p>Ask the customer to pay by M-Pesa straight from the ticket, or record cash. If an M-Pesa payment does not match the ticket, it is held for you to review. It is never lost.</p>
+        </div>
+        <div>
+          <h3>Stylist commission</h3>
+          <p>Each service earns its stylist a share. At the end of the day you see what each person is owed, and mark them paid.</p>
+        </div>
+        <div>
+          <h3>End-of-day report</h3>
+          <p>Takings split into cash and M-Pesa, services done, and what the shop keeps after commission, for any day you choose.</p>
+        </div>
       </div>
     </section>
-    {% endif %}
 
-    {# PHOTOS LATER: when you have photos, add a section here with class "strip" and one <img> per photo #}
+    <section id="how">
+      <h2>How it works</h2>
+      <p class="sub">Three steps at the till.</p>
+      <div class="steps">
+        <div><div class="n">1</div><p>Open a ticket and add the services.</p></div>
+        <div><div class="n">2</div><p>Take payment by cash or M-Pesa.</p></div>
+        <div><div class="n">3</div><p>Close the day and see who is owed what.</p></div>
+      </div>
+    </section>
 
-    <section id="visit">
-      <h2>Visit us</h2>
-      <p class="sub">Walk in any day.</p>
-      <div class="visit">
-        <div><h3>Hours</h3><p>Every day<br>7:00 am – 11:00 pm</p></div>
-        <div><h3>Where</h3><p>Kawangware, Nairobi</p></div>
-        <div><h3>Call</h3><p><a href="tel:{{ phone_tel }}">{{ phone_display }}</a></p></div>
+    <section id="demo">
+      <h2>See it</h2>
+      <p class="sub">Screenshots and a try-it-yourself demo with sample data.</p>
+      {# SCREENSHOTS LATER: replace each .shot box with <img src="..." alt="..."> #}
+      <div class="shots">
+        <div class="shot">Screenshot: a ticket</div>
+        <div class="shot">Screenshot: M-Pesa payment</div>
+        <div class="shot">Screenshot: end of day</div>
+      </div>
+      {# DEMO LINK LATER: add a button here once the separate demo copy exists #}
+      <p class="sub" style="margin-top:20px">Demo link coming soon. Message us and we will show it to you.</p>
+    </section>
+
+    <section>
+      <div class="proof">
+        <p>In daily use at Express Salon, Kawangware, Nairobi.</p>
+      </div>
+    </section>
+
+    <section id="contact" class="contact">
+      <h2>Want it for your salon?</h2>
+      <p>We set it up for you with your own services, prices, stylists and M-Pesa details. Message us to talk about what you need and what it would cost.</p>
+      <div class="actions">
+        <a class="btn btn-solid" href="https://wa.me/{{ whatsapp_number }}?text=Hello%2C%20I%27d%20like%20to%20see%20the%20Salon%20POS." target="_blank" rel="noopener">WhatsApp {{ phone_display }}</a>
+        <a class="btn btn-line" href="tel:{{ phone_tel }}">Call {{ phone_display }}</a>
       </div>
     </section>
 
     <footer>
-      <span>© Express Salon · Kawangware, Nairobi</span>
+      <span>© Salon POS · Nairobi</span>
       <a href="{% url 'pos:login' %}">Staff sign in</a>
     </footer>
   </div>
 
   <nav class="bar" aria-label="Contact">
-    <a class="btn btn-solid" href="tel:{{ phone_tel }}">Call</a>
-    <a class="btn btn-line" href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="btn btn-solid" href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="btn btn-line" href="tel:{{ phone_tel }}">Call</a>
   </nav>
 </body>
 </html>
