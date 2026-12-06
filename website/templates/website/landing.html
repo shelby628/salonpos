@@ -3,158 +3,146 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#5a1636">
+  <meta name="theme-color" content="#ffffff">
   <title>Express Salon · Kawangware, Nairobi</title>
   <meta name="description" content="Express Salon in Kawangware, Nairobi. Hair and nails. Open daily 7am to 11pm. Call or WhatsApp 0707 887 162.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg:#fdf6f8;
-      --ink:#2a1f25;
-      --muted:#7a6a72;
-      --pink:#b03d6b;
-      --pink-dark:#923258;
-      --pink-soft:#f9e3ec;
-      --deep:#5a1636;
-      --green:#2f7d4f;
-      --green-soft:#e2f3e8;
-      --mint:#7be0a8;
-      --line:#efdfe6;
-      --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+      --bg:#ffffff;
+      --ink:#1d1a1c;
+      --muted:#77707a;
+      --line:#ebe7e9;
+      --accent:#8c2a58;
+      --soft:#f7f3f5;
+      --serif:"Playfair Display",Georgia,serif;
       --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     }
     * { box-sizing:border-box; }
     html { scroll-behavior:smooth; }
-    body { margin:0; font:17px/1.6 var(--sans); color:var(--ink); background:var(--bg); padding-bottom:84px; }
+    body { margin:0; font:17px/1.65 var(--sans); color:var(--ink); background:var(--bg); padding-bottom:76px; }
     a { color:inherit; }
-    .wrap { max-width:720px; margin:0 auto; padding:0 20px; }
+    .wrap { max-width:1000px; margin:0 auto; padding:0 24px; }
 
-    /* Top section */
-    .hero { background:var(--deep); color:#fff; padding:22px 0 84px; overflow:hidden; }
-    .nav { max-width:1040px; margin:0 auto; padding:0 20px; display:flex; justify-content:space-between; align-items:center; }
-    .brand { font-family:var(--serif); font-weight:700; font-size:22px; color:#fff; text-decoration:none; }
-    .nav a.link { color:#f3c6d8; text-decoration:none; font-weight:500; font-size:15px; }
+    /* Top bar */
+    .nav { display:flex; justify-content:space-between; align-items:center; padding:22px 0; }
+    .brand { font-family:var(--serif); font-weight:600; font-size:22px; text-decoration:none; letter-spacing:.2px; }
+    .nav-links a { margin-left:24px; font-size:15px; color:var(--muted); text-decoration:none; }
+    .nav-links a:hover { color:var(--ink); }
 
-    .hero-grid { max-width:1040px; margin:0 auto; padding:44px 20px 0; display:grid; gap:44px; align-items:center; }
-    @media (min-width:860px) { .hero-grid { grid-template-columns:1.05fr 1fr; gap:64px; padding-top:64px; } }
-
-    .eyebrow { margin:0 0 16px; font-size:13px; font-weight:500; letter-spacing:.24em; text-transform:uppercase; color:#f3b8cf; }
-    h1 { margin:0; font-family:var(--serif); font-weight:700; font-size:clamp(42px,11.5vw,72px); line-height:1.04; color:#fff; }
-    h1 em { font-style:italic; font-weight:500; color:#f9d3e2; }
-    .lead { margin:20px 0 0; max-width:32ch; font-size:19px; color:#f1d3df; }
-
-    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:30px; }
-    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:12px 28px; border-radius:999px; font:600 17px var(--sans); text-decoration:none; }
+    /* Intro */
+    .intro { display:grid; gap:40px; align-items:center; padding:36px 0 72px; }
+    @media (min-width:860px) { .intro { grid-template-columns:1fr 1.1fr; gap:72px; padding:56px 0 96px; } }
+    .eyebrow { margin:0 0 14px; font-size:13px; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); font-weight:500; }
+    h1 { margin:0; font-family:var(--serif); font-weight:500; font-size:clamp(38px,7vw,60px); line-height:1.1; }
+    .lead { margin:18px 0 0; color:var(--muted); max-width:30ch; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:50px; padding:12px 26px; border-radius:999px; font:500 16px var(--sans); text-decoration:none; border:1px solid var(--ink); }
+    .btn-solid { background:var(--ink); color:#fff; }
+    .btn-line { background:transparent; color:var(--ink); }
     .btn:active { transform:translateY(1px); }
-    .hero .btn-call { background:#fff; color:var(--deep); }
-    .hero .btn-wa { background:var(--mint); color:#0d2f1c; }
+    .photo img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:6px; }
 
-    /* Photo block with floating labels */
-    .photo-wrap { position:relative; padding-bottom:22px; }
-    .photo-block { background:var(--pink-soft); border-radius:30px; padding:14px; }
-    .photo-block img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:20px; }
-    .chip { position:absolute; background:#fff; color:var(--ink); border-radius:16px; padding:10px 16px; box-shadow:0 8px 22px rgba(0,0,0,.2); line-height:1.25; }
-    .chip strong { display:block; font-size:15px; }
-    .chip span.small { font-size:13px; color:var(--muted); }
-    .chip-open { left:14px; bottom:0; display:flex; align-items:center; gap:12px; }
-    .dot { width:12px; height:12px; border-radius:50%; background:#2f9e5f; box-shadow:0 0 0 5px #d5f0df; flex:none; }
-    .chip-walk { right:14px; top:-14px; }
-    @media (min-width:860px) {
-      .chip-open { left:-26px; bottom:14px; }
-      .chip-walk { right:-18px; top:22px; }
-    }
+    /* Sections */
+    section { padding:64px 0; border-top:1px solid var(--line); }
+    h2 { margin:0 0 6px; font-family:var(--serif); font-weight:500; font-size:32px; }
+    .sub { margin:0 0 36px; color:var(--muted); font-size:15px; }
 
-    /* Lower sections */
-    section { padding:48px 0 8px; }
-    h2 { margin:0 0 4px; text-align:center; font-family:var(--serif); font-size:36px; font-weight:700; color:var(--pink-dark); }
-    .sub { margin:0 0 24px; text-align:center; color:var(--muted); font-size:15px; }
-    .visit { background:#fff; border:1px solid var(--line); border-radius:20px; padding:26px 22px; text-align:center; }
-    .visit .big { margin:0; font-size:28px; font-weight:700; color:var(--pink-dark); }
-    .visit p { margin:6px 0; }
-    .pill { display:inline-block; margin-bottom:12px; padding:4px 14px; border-radius:999px; background:var(--green-soft); color:var(--green); font-size:14px; font-weight:600; }
+    /* Services */
+    .menu { display:grid; gap:44px; }
+    @media (min-width:760px) { .menu { grid-template-columns:1fr 1fr; gap:56px; } }
+    .menu h3 { margin:0 0 12px; font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-weight:600; }
+    .menu ul { list-style:none; margin:0; padding:0; }
+    .menu li { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--line); }
+    .menu li span:last-child { white-space:nowrap; font-variant-numeric:tabular-nums; }
 
-    footer { margin-top:44px; padding:28px 20px 12px; text-align:center; color:var(--muted); font-size:14px; border-top:1px solid var(--line); }
+    /* Visit */
+    .visit { display:grid; gap:28px; }
+    @media (min-width:760px) { .visit { grid-template-columns:repeat(3,1fr); } }
+    .visit h3 { margin:0 0 4px; font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); font-weight:500; }
+    .visit p { margin:0; font-size:19px; }
+
+    /* Photo strip: more photos go here later */
+    .strip { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); }
+    .strip img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:6px; }
+
+    footer { padding:32px 0 20px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
     footer a { color:var(--muted); }
-        /* Layered scroll: the light sheet rides up over the pink top */
-    .sheet { position:relative; z-index:1; background:var(--bg); margin-top:-34px; border-radius:34px 34px 0 0; box-shadow:0 -14px 34px rgba(60,10,30,.28); }
-    @media (min-width:860px) and (min-height:640px) {
-      .hero { position:sticky; top:0; z-index:0; }
-      .sheet { min-height:100vh; display:flex; flex-direction:column; margin-top:-36px; }
-      .sheet main { flex:1; width:100%; }
-    }
 
-    /* Always-visible call bar on phones */
-    .bar { position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; gap:10px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); background:rgba(253,246,248,.96); border-top:1px solid var(--line); backdrop-filter:blur(6px); }
-    .bar .btn { flex:1; min-height:48px; padding:10px; font-size:16px; border-radius:14px; color:#fff; }
-    .bar .btn-call { background:var(--pink); }
-    .bar .btn-wa { background:var(--green); }
+    /* Phone call bar */
+    .bar { position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; gap:10px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.96); border-top:1px solid var(--line); }
+    .bar .btn { flex:1; min-height:46px; padding:8px; font-size:15px; border-radius:10px; }
     @media (min-width:760px) { .bar { display:none; } body { padding-bottom:0; } }
   </style>
 </head>
 <body>
-
-  <header class="hero">
-    <div class="nav">
+  <div class="wrap">
+    <header class="nav">
       <a class="brand" href="#top">Express Salon</a>
-      <a class="link" href="#visit">Visit us</a>
-    </div>
+      <nav class="nav-links">
+        <a href="#services">Services</a>
+        <a href="#visit">Visit</a>
+        <a href="{% url 'pos:login' %}">Staff sign in</a>
+      </nav>
+    </header>
 
-    <div class="hero-grid" id="top">
+    <div class="intro" id="top">
       <div>
         <p class="eyebrow">Kawangware · Nairobi</p>
-        <h1>Beautiful hair and nails, <em>done with care.</em></h1>
+        <h1>Hair and nails, done with care.</h1>
         <p class="lead">Walk in any day. No booking needed.</p>
         <div class="actions">
-          <a class="btn btn-call" href="tel:{{ phone_tel }}">Call {{ phone_display }}</a>
-          <a class="btn btn-wa" href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener">WhatsApp us</a>
+          <a class="btn btn-solid" href="tel:{{ phone_tel }}">Call {{ phone_display }}</a>
+          <a class="btn btn-line" href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener">WhatsApp</a>
         </div>
       </div>
-
-      <div class="photo-wrap">
-        <div class="photo-block">
-          <img src="{% static 'website/hero.jpg' %}" alt="Express Salon, Kawangware" width="1600" height="900">
-        </div>
-        <div class="chip chip-open">
-          <span class="dot"></span>
-          <div>
-            <strong>Open every day</strong>
-            <span class="small">7:00 am – 11:00 pm</span>
-          </div>
-        </div>
-        <div class="chip chip-walk">
-          <strong>Walk-ins welcome</strong>
-          <span class="small">No booking needed</span>
-        </div>
+      <div class="photo">
+        <img src="{% static 'website/hero.jpg' %}" alt="Express Salon, Kawangware" width="1600" height="900">
       </div>
     </div>
-   </header>
 
-  <div class="sheet">
-  <main class="wrap">
-    <section id="visit">
-      <h2>Visit us</h2>
-      <p class="sub">Walk in any day. No booking needed.</p>
-      <div class="visit">
-        <span class="pill">Open every day</span>
-        <p class="big">7:00 am – 11:00 pm</p>
-        <p>Kawangware, Nairobi</p>
-        <p><a href="tel:{{ phone_tel }}">{{ phone_display }}</a></p>
+    {% if groups %}
+    <section id="services">
+      <h2>Services</h2>
+      <p class="sub">Prices in Kenyan shillings.</p>
+      <div class="menu">
+        {% for category, items in groups.items %}
+        <div>
+          <h3>{{ category }}</h3>
+          <ul>
+            {% for service in items %}
+            <li><span>{{ service.name }}</span><span>KSh {{ service.price|floatformat:"-2g" }}</span></li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endfor %}
       </div>
     </section>
-  </main>
+    {% endif %}
 
-  <footer>
-    <p>© Express Salon · Kawangware, Nairobi</p>
-    <p><a href="{% url 'pos:login' %}">Staff sign in</a></p>
-   </footer>
+    {# PHOTOS LATER: when you have photos, add a section here with class "strip" and one <img> per photo #}
+
+    <section id="visit">
+      <h2>Visit us</h2>
+      <p class="sub">Walk in any day.</p>
+      <div class="visit">
+        <div><h3>Hours</h3><p>Every day<br>7:00 am – 11:00 pm</p></div>
+        <div><h3>Where</h3><p>Kawangware, Nairobi</p></div>
+        <div><h3>Call</h3><p><a href="tel:{{ phone_tel }}">{{ phone_display }}</a></p></div>
+      </div>
+    </section>
+
+    <footer>
+      <span>© Express Salon · Kawangware, Nairobi</span>
+      <a href="{% url 'pos:login' %}">Staff sign in</a>
+    </footer>
   </div>
 
   <nav class="bar" aria-label="Contact">
-    <a class="btn btn-call" href="tel:{{ phone_tel }}">Call</a>
-    <a class="btn btn-wa" href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="btn btn-solid" href="tel:{{ phone_tel }}">Call</a>
+    <a class="btn btn-line" href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener">WhatsApp</a>
   </nav>
-
 </body>
 </html>

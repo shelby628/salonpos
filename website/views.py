@@ -9,7 +9,9 @@ WHATSAPP_NUMBER = "254707887162"
 
 def landing(request):
     services = (
-        Service.objects.filter(is_active=True)
+               Service.objects.filter(
+            is_active=True, show_on_website=True, category__is_active=True
+        )
         .select_related("category")
         .order_by("category__name", "name")
     )

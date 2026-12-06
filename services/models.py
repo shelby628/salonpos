@@ -29,6 +29,10 @@ class Service(models.Model):
     )
     duration_minutes = models.PositiveIntegerField(default=30)
     is_active = models.BooleanField(default=True)
+    show_on_website = models.BooleanField(
+        default=True,
+        help_text="Show this service and its price on the public website.",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
