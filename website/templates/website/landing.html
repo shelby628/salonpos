@@ -57,7 +57,17 @@
     .proof { background:var(--soft); border-radius:6px; padding:28px; }
     .proof p { margin:0; font-size:19px; }
 
-    .contact p { margin:0 0 20px; max-width:50ch; }
+      .contact p { margin:0 0 20px; max-width:50ch; }
+
+    .price { display:grid; gap:28px; margin-bottom:20px; }
+    @media (min-width:760px) { .price { grid-template-columns:1fr 1fr; gap:56px; } }
+    .price h3 { margin:0 0 4px; font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-weight:600; }
+    .price .amt { margin:0; font-family:var(--serif); font-size:36px; }
+    .price p { margin:0; }
+
+    .faq details { border-bottom:1px solid var(--line); padding:16px 0; }
+    .faq summary { cursor:pointer; font-weight:500; font-size:18px; }
+    .faq details p { margin:10px 0 0; color:var(--muted); max-width:60ch; }
 
     footer { padding:32px 0 20px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
     footer a { color:var(--muted); }
@@ -139,6 +149,45 @@
       <div class="proof">
         <p>In daily use at Express Salon, Kawangware, Nairobi.</p>
       </div>
+    </section>
+
+       <section id="price">
+      <h2>Price</h2>
+      <p class="sub">Simple and upfront.</p>
+      <div class="price">
+        <div>
+          <h3>Setup</h3>
+          <p class="amt">KSh 10,000</p>
+          <p>Once. We set it up with your services, prices, stylists and M-Pesa details.</p>
+        </div>
+        <div>
+          <h3>Monthly</h3>
+          <p class="amt">KSh 3,000</p>
+          <p>Per month, per salon.</p>
+        </div>
+      </div>
+      <p class="sub">Need something different? Message us for a quote.</p>
+    </section>
+
+    <section id="questions" class="faq">
+      <h2>Questions owners ask</h2>
+      <p class="sub">Short answers.</p>
+      <details>
+        <summary>Does it work on a phone?</summary>
+        <p>Yes. It is designed for a phone first, and it also works on a computer or tablet.</p>
+      </details>
+      <details>
+        <summary>Do I need internet?</summary>
+        <p>Yes. The system and M-Pesa payment requests both work online, so the till needs a connection.</p>
+      </details>
+      <details>
+        <summary>What if a customer pays part cash and part M-Pesa?</summary>
+        <p>Both are recorded on the same ticket, and the balance updates after each payment. A payment can never push a ticket above what is owed. If an M-Pesa payment does not match, it is held for you to review and is never lost.</p>
+      </details>
+      <details>
+        <summary>Who owns my data?</summary>
+        <p>You do. Each salon gets its own separate copy of the system, so your tickets, customers and takings are never mixed with another salon's.</p>
+      </details>
     </section>
 
     <section id="contact" class="contact">
