@@ -1,128 +1,224 @@
-<!doctype html>
+{% load static %}<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#5a1636">
   <title>Salon POS for Kenyan salons · M-Pesa, commissions, daily takings</title>
   <meta name="description" content="A simple point-of-sale system for Kenyan salons. Tickets, M-Pesa payments, stylist commission and an end-of-day report. Used daily at Express Salon, Kawangware.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg:#ffffff; --ink:#1d1a1c; --muted:#77707a; --line:#ebe7e9;
-      --accent:#8c2a58; --soft:#f7f3f5;
-      --serif:"Playfair Display",Georgia,serif;
+      --bg:#fdf6f8; --ink:#2a1f25; --muted:#7a6a72; --line:#efdfe6;
+      --pink:#b03d6b; --pink-dark:#923258; --pink-soft:#f9e3ec;
+      --deep:#5a1636; --green:#2f7d4f; --green-soft:#e2f3e8; --mint:#7be0a8;
+      --serif:"Playfair Display",Georgia,"Times New Roman",serif;
       --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     }
     * { box-sizing:border-box; }
     html { scroll-behavior:smooth; }
     body { margin:0; font:17px/1.65 var(--sans); color:var(--ink); background:var(--bg); padding-bottom:76px; }
     a { color:inherit; }
-    .wrap { max-width:1000px; margin:0 auto; padding:0 24px; }
+    .wrap { max-width:1040px; margin:0 auto; padding:0 24px; }
+    section[id] { scroll-margin-top:72px; }
 
-    .nav { display:flex; justify-content:space-between; align-items:center; padding:22px 0; }
-    .brand { font-family:var(--serif); font-weight:600; font-size:21px; text-decoration:none; }
-    .nav-links a { margin-left:24px; font-size:15px; color:var(--muted); text-decoration:none; }
-    .nav-links a:hover { color:var(--ink); }
-
-    .intro { padding:56px 0 80px; max-width:760px; }
-    .eyebrow { margin:0 0 14px; font-size:13px; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); font-weight:500; }
-    h1 { margin:0; font-family:var(--serif); font-weight:500; font-size:clamp(36px,6.5vw,58px); line-height:1.1; }
-    .lead { margin:20px 0 0; color:var(--muted); font-size:19px; max-width:46ch; }
-    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:30px; }
-    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:50px; padding:12px 26px; border-radius:999px; font:500 16px var(--sans); text-decoration:none; border:1px solid var(--ink); }
-    .btn-solid { background:var(--ink); color:#fff; }
-    .btn-line { background:transparent; color:var(--ink); }
+    /* Buttons */
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:12px 28px; border-radius:999px; font:600 16px var(--sans); text-decoration:none; border:1.5px solid transparent; }
     .btn:active { transform:translateY(1px); }
+    .btn-wa { background:var(--mint); color:#0d2f1c; }
+    .btn-ghost { border-color:rgba(255,255,255,.55); color:#fff; }
+    .btn-pink { background:var(--pink); color:#fff; }
+    .btn-white { background:#fff; color:var(--deep); }
 
-    section { padding:64px 0; border-top:1px solid var(--line); }
-    h2 { margin:0 0 6px; font-family:var(--serif); font-weight:500; font-size:32px; }
+    /* Sticky top menu */
+    .nav { position:sticky; top:0; z-index:30; background:var(--deep); color:#fff; }
+    .nav-in { max-width:1040px; margin:0 auto; padding:0 24px; height:64px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .brand { font-family:var(--serif); font-weight:700; font-size:22px; color:#fff; text-decoration:none; }
+    .nav-links { display:none; align-items:center; gap:26px; }
+    .nav-links a { color:#f1d3df; text-decoration:none; font-size:15px; font-weight:500; }
+    .nav-links a:hover { color:#fff; }
+    .nav .btn { min-height:42px; padding:8px 20px; font-size:15px; }
+    .nav-signin { color:#f1d3df; font-size:14px; text-decoration:none; }
+    .nav-cta { display:none; }
+    @media (min-width:760px) {
+      .nav-links { display:flex; }
+      .nav-cta { display:inline-flex; }
+      .nav-signin { display:none; }
+    }
+
+    /* Top section */
+    .hero { background:var(--deep); color:#fff; padding:36px 0 84px; overflow:hidden; }
+    .hero-grid { display:grid; gap:48px; align-items:center; }
+    @media (min-width:900px) { .hero-grid { grid-template-columns:1.1fr .9fr; gap:56px; } .hero { padding:56px 0 100px; } }
+    .eyebrow { margin:0 0 16px; font-size:13px; letter-spacing:.22em; text-transform:uppercase; color:#f3b8cf; font-weight:500; }
+    h1 { margin:0; font-family:var(--serif); font-weight:600; font-size:clamp(36px,8.5vw,62px); line-height:1.08; }
+    h1 em { font-style:italic; font-weight:500; color:#f9d3e2; }
+    .lead { margin:20px 0 0; max-width:46ch; font-size:19px; color:#f1d3df; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:30px; }
+
+    /* Phone with sample figures */
+    .phone-wrap { position:relative; max-width:320px; margin:0 auto; padding-bottom:22px; }
+    .phone { background:#2b0a1a; border-radius:38px; padding:10px; box-shadow:0 24px 60px rgba(0,0,0,.35); }
+    .screen { background:var(--bg); color:var(--ink); border-radius:29px; padding:20px 18px 18px; }
+    .scr-top { display:flex; justify-content:space-between; align-items:center; font-size:15px; }
+    .tag { font-size:11px; font-weight:600; padding:3px 10px; border-radius:999px; background:var(--pink-soft); color:var(--pink-dark); }
+    .scr-label { margin:16px 0 2px; font-size:12px; color:var(--muted); letter-spacing:.06em; text-transform:uppercase; }
+    .scr-big { margin:0; font-size:34px; font-weight:700; color:var(--green); line-height:1.1; }
+    .scr-split { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+    .scr-split div { background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px 12px; }
+    .scr-split span { display:block; font-size:12px; color:var(--muted); }
+    .scr-split b { font-size:18px; }
+    .scr-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dotted #e3cbd6; font-size:15px; }
+    .scr-total { display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding:12px 14px; background:var(--green-soft); border-radius:14px; color:var(--green); font-weight:600; }
+    .scr-total b { font-size:18px; }
+    .chip { position:absolute; left:0; bottom:0; display:flex; align-items:center; gap:10px; background:#fff; color:var(--ink); border-radius:16px; padding:10px 16px; box-shadow:0 8px 22px rgba(0,0,0,.25); font-size:14px; line-height:1.3; }
+    .chip strong { display:block; font-size:14px; }
+    .chip small { color:var(--muted); font-size:12px; }
+    .dot { width:12px; height:12px; border-radius:50%; background:#2f9e5f; box-shadow:0 0 0 5px #d5f0df; flex:none; }
+    @media (min-width:900px) { .chip { left:-40px; } }
+
+    /* Sections */
+    section.block { padding:72px 0; }
+    h2 { margin:0 0 6px; font-family:var(--serif); font-weight:600; font-size:clamp(28px,5vw,38px); color:var(--pink-dark); }
     .sub { margin:0 0 36px; color:var(--muted); font-size:15px; }
 
-    .features { display:grid; gap:36px 56px; }
+    .features { display:grid; gap:18px; }
     @media (min-width:760px) { .features { grid-template-columns:1fr 1fr; } }
-    .features h3 { margin:0 0 6px; font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-weight:600; }
-    .features p { margin:0; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:20px; padding:26px 24px; box-shadow:0 2px 10px rgba(176,61,107,.06); }
+    .card h3 { margin:0 0 10px; display:inline-block; padding:4px 14px; border-radius:999px; background:var(--green-soft); color:var(--green); font-size:13px; letter-spacing:.08em; text-transform:uppercase; font-weight:700; }
+    .card p { margin:0; }
 
+    .band { background:var(--pink-soft); }
     .steps { display:grid; gap:28px; }
     @media (min-width:760px) { .steps { grid-template-columns:repeat(3,1fr); } }
-    .steps .n { font-family:var(--serif); font-size:30px; color:var(--accent); }
-    .steps p { margin:4px 0 0; }
+    .steps .n { font-family:var(--serif); font-size:44px; line-height:1; color:var(--pink); font-weight:700; }
+    .steps p { margin:8px 0 0; font-size:18px; }
 
-    .shots { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
-    .shot { background:var(--soft); border:1px dashed var(--line); border-radius:6px; aspect-ratio:9/14; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:14px; text-align:center; padding:16px; }
+    .shots { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+    .shot { background:#fff; border:1px dashed #e3cbd6; border-radius:18px; aspect-ratio:9/14; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:14px; text-align:center; padding:16px; }
+    .shot-fig { margin:0; }
+    .shot-fig img { display:block; width:100%; height:auto; border-radius:22px; border:1px solid var(--line); box-shadow:0 10px 28px rgba(90,22,54,.18); }
+    .shot-fig figcaption { margin-top:10px; text-align:center; font-size:14px; color:var(--muted); }
 
-    .proof { background:var(--soft); border-radius:6px; padding:28px; }
-    .proof p { margin:0; font-size:19px; }
+    .proof { background:var(--green-soft); border-radius:20px; padding:28px; }
+    .proof p { margin:0; font-size:19px; color:var(--green); font-weight:500; }
 
-      .contact p { margin:0 0 20px; max-width:50ch; }
-
-    .price { display:grid; gap:28px; margin-bottom:20px; }
-    @media (min-width:760px) { .price { grid-template-columns:1fr 1fr; gap:56px; } }
-    .price h3 { margin:0 0 4px; font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-weight:600; }
-    .price .amt { margin:0; font-family:var(--serif); font-size:36px; }
-    .price p { margin:0; }
+    .price { display:grid; gap:18px; margin-bottom:20px; }
+    @media (min-width:760px) { .price { grid-template-columns:1fr 1fr; } }
+    .plan { background:#fff; border:1px solid var(--line); border-radius:20px; padding:28px 26px; }
+    .plan.main { border:2px solid var(--pink); }
+    .plan h3 { margin:0 0 4px; font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:var(--pink); font-weight:700; }
+    .plan .amt { margin:0; font-family:var(--serif); font-size:40px; font-weight:600; }
+    .plan p { margin:0; }
+    .plan .from { margin:0 0 2px; font-size:13px; color:var(--muted); font-weight:500; }
+    .plan ul { margin:14px 0 0; padding:0; list-style:none; }
+    .plan li { padding:6px 0 6px 28px; position:relative; }
+    .plan li::before { content:""; position:absolute; left:2px; top:12px; width:13px; height:7px; border-left:3px solid var(--green); border-bottom:3px solid var(--green); transform:rotate(-45deg); }
+    .pilot { display:inline-block; margin-bottom:18px; padding:4px 14px; border-radius:999px; background:#fff; color:var(--pink-dark); font-size:13px; font-weight:600; border:1px solid var(--line); }
 
     .faq details { border-bottom:1px solid var(--line); padding:16px 0; }
-    .faq summary { cursor:pointer; font-weight:500; font-size:18px; }
-    .faq details p { margin:10px 0 0; color:var(--muted); max-width:60ch; }
+    .faq summary { cursor:pointer; font-weight:600; font-size:18px; }
+    .faq summary::marker { color:var(--pink); }
+    .faq details p { margin:10px 0 0; color:var(--muted); max-width:62ch; }
 
-    footer { padding:32px 0 20px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+    .cta { background:var(--deep); color:#fff; border-radius:28px; padding:48px 28px; }
+    .cta h2 { color:#fff; }
+    .cta p { margin:0 0 24px; max-width:52ch; color:#f1d3df; }
+
+    footer { padding:32px 0 24px; color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
     footer a { color:var(--muted); }
 
-    .bar { position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; gap:10px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.96); border-top:1px solid var(--line); }
-    .bar .btn { flex:1; min-height:46px; padding:8px; font-size:15px; border-radius:10px; }
+    /* Always-visible contact bar on phones */
+    .bar { position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; gap:10px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); background:rgba(253,246,248,.96); border-top:1px solid var(--line); backdrop-filter:blur(6px); }
+    .bar .btn { flex:1; min-height:48px; padding:10px; font-size:16px; border-radius:14px; }
+    .bar .btn-wa { background:var(--green); color:#fff; }
+    .bar .btn-call { background:var(--pink); color:#fff; }
     @media (min-width:760px) { .bar { display:none; } body { padding-bottom:0; } }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="nav">
+
+  <header class="nav">
+    <div class="nav-in">
       <a class="brand" href="#top">Salon POS</a>
-      <nav class="nav-links">
+      <nav class="nav-links" aria-label="Main">
         <a href="#features">What it does</a>
         <a href="#demo">Demo</a>
+        <a href="#price">Price</a>
         <a href="#contact">Contact</a>
         <a href="{% url 'pos:login' %}">Staff sign in</a>
       </nav>
-    </header>
+      <a class="btn btn-wa nav-cta" href="https://wa.me/{{ whatsapp_number }}?text=Hello%2C%20I%27d%20like%20to%20see%20the%20Salon%20POS." target="_blank" rel="noopener">WhatsApp us</a>
+      <a class="nav-signin" href="{% url 'pos:login' %}">Staff sign in</a>
+    </div>
+  </header>
 
-    <div class="intro" id="top">
-      <p class="eyebrow">For salon owners in Kenya</p>
-      <h1>Know what your salon earned today, and what each stylist is owed.</h1>
-      <p class="lead">A simple till for your salon. Tickets, cash and M-Pesa payments, stylist commission and an end-of-day report, on a phone or computer.</p>
-      <div class="actions">
-        <a class="btn btn-solid" href="https://wa.me/{{ whatsapp_number }}?text=Hello%2C%20I%27d%20like%20to%20see%20the%20Salon%20POS." target="_blank" rel="noopener">Message us on WhatsApp</a>
-        <a class="btn btn-line" href="#demo">See the demo</a>
+  <div class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">For salon owners in Kenya</p>
+        <h1>Know what your salon earned today, and <em>what each stylist is owed.</em></h1>
+        <p class="lead">A simple till for your salon. Tickets, cash and M-Pesa payments, stylist commission and an end-of-day report, on a phone or computer.</p>
+        <div class="actions">
+          <a class="btn btn-wa" href="https://wa.me/{{ whatsapp_number }}?text=Hello%2C%20I%27d%20like%20to%20see%20the%20Salon%20POS." target="_blank" rel="noopener">Message us on WhatsApp</a>
+          <a class="btn btn-ghost" href="#demo">See the demo</a>
+        </div>
+      </div>
+
+      <div class="phone-wrap" aria-hidden="true">
+        <div class="phone">
+          <div class="screen">
+            <div class="scr-top"><strong>End of day</strong><span class="tag">Sample data</span></div>
+            <p class="scr-label">Taken today</p>
+            <p class="scr-big">KSh 18,400</p>
+            <div class="scr-split">
+              <div><span>Cash</span><b>9,200</b></div>
+              <div><span>M-Pesa</span><b>9,200</b></div>
+            </div>
+            <p class="scr-label">Stylists are owed</p>
+            <div class="scr-row"><span>Mary</span><b>4,000</b></div>
+            <div class="scr-row"><span>Jane</span><b>2,200</b></div>
+            <div class="scr-row"><span>Grace</span><b>1,160</b></div>
+            <div class="scr-total"><span>Shop keeps</span><b>KSh 11,040</b></div>
+          </div>
+        </div>
+        <div class="chip">
+          <span class="dot"></span>
+          <div><strong>M-Pesa received</strong><small>KSh 1,500 · ticket paid</small></div>
+        </div>
       </div>
     </div>
+  </div>
 
-    <section id="features">
+  <section id="features" class="block">
+    <div class="wrap">
       <h2>What it does</h2>
       <p class="sub">Built for how a Kenyan salon actually works.</p>
       <div class="features">
-        <div>
+        <div class="card">
           <h3>Tickets</h3>
           <p>Open a ticket for each customer, add services and the stylist who did them, and close it when it is paid. A ticket cannot be paid twice or closed twice.</p>
         </div>
-        <div>
+        <div class="card">
           <h3>M-Pesa and cash</h3>
           <p>Ask the customer to pay by M-Pesa straight from the ticket, or record cash. If an M-Pesa payment does not match the ticket, it is held for you to review. It is never lost.</p>
         </div>
-        <div>
+        <div class="card">
           <h3>Stylist commission</h3>
           <p>Each service earns its stylist a share. At the end of the day you see what each person is owed, and mark them paid.</p>
         </div>
-        <div>
+        <div class="card">
           <h3>End-of-day report</h3>
           <p>Takings split into cash and M-Pesa, services done, and what the shop keeps after commission, for any day you choose.</p>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section id="how">
+  <section id="how" class="block band">
+    <div class="wrap">
       <h2>How it works</h2>
       <p class="sub">Three steps at the till.</p>
       <div class="steps">
@@ -130,46 +226,72 @@
         <div><div class="n">2</div><p>Take payment by cash or M-Pesa.</p></div>
         <div><div class="n">3</div><p>Close the day and see who is owed what.</p></div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section id="demo">
+  <section id="demo" class="block">
+    <div class="wrap">
       <h2>See it</h2>
       <p class="sub">Screenshots and a try-it-yourself demo with sample data.</p>
       {# SCREENSHOTS LATER: replace each .shot box with <img src="..." alt="..."> #}
-      <div class="shots">
-        <div class="shot">Screenshot: a ticket</div>
-        <div class="shot">Screenshot: M-Pesa payment</div>
-        <div class="shot">Screenshot: end of day</div>
+            <div class="shots">
+        <figure class="shot-fig">
+          <img src="{% static 'website/ticket.png' %}" alt="A ticket with its services and the total" loading="lazy">
+          <figcaption>A ticket</figcaption>
+        </figure>
+        <figure class="shot-fig">
+          <img src="{% static 'website/mpesa.png' %}" alt="An M-Pesa payment marked as paid" loading="lazy">
+          <figcaption>M-Pesa payment</figcaption>
+        </figure>
+        <figure class="shot-fig">
+          <img src="{% static 'website/end-of-day.png' %}" alt="End of day: takings and what each stylist is owed" loading="lazy">
+          <figcaption>stylists</figcaption>
+        </figure>
       </div>
       {# DEMO LINK LATER: add a button here once the separate demo copy exists #}
       <p class="sub" style="margin-top:20px">Demo link coming soon. Message us and we will show it to you.</p>
-    </section>
+    </div>
+  </section>
 
-    <section>
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
       <div class="proof">
         <p>In daily use at Express Salon, Kawangware, Nairobi.</p>
       </div>
-    </section>
+    </div>
+  </section>
 
-       <section id="price">
+    <section id="price" class="block band">
+    <div class="wrap">
       <h2>Price</h2>
       <p class="sub">Simple and upfront.</p>
+      <span class="pilot">Pilot pricing for the first salons</span>
       <div class="price">
-        <div>
+        <div class="plan">
           <h3>Setup</h3>
+          <p class="from">from</p>
           <p class="amt">KSh 10,000</p>
-          <p>Once. We set it up with your services, prices, stylists and M-Pesa details.</p>
+          <p>Once. We set it up with your services, prices, stylists and M-Pesa details. The final amount depends on your M-Pesa and data setup.</p>
         </div>
-        <div>
+        <div class="plan main">
           <h3>Monthly</h3>
+          <p class="from">from</p>
           <p class="amt">KSh 3,000</p>
-          <p>Per month, per salon.</p>
+          <p>Per month, per salon. Includes:</p>
+          <ul>
+            <li>Hosting</li>
+            <li>Backups</li>
+            <li>Support</li>
+            <li>Updates</li>
+          </ul>
         </div>
       </div>
-      <p class="sub">Need something different? Message us for a quote.</p>
-    </section>
+      <p class="sub" style="margin-bottom:0">Need something different? Message us for a quote.</p>
+    </div>
+  </section>
 
-    <section id="questions" class="faq">
+  <section id="questions" class="block faq">
+    <div class="wrap">
       <h2>Questions owners ask</h2>
       <p class="sub">Short answers.</p>
       <details>
@@ -188,17 +310,23 @@
         <summary>Who owns my data?</summary>
         <p>You do. Each salon gets its own separate copy of the system, so your tickets, customers and takings are never mixed with another salon's.</p>
       </details>
-    </section>
+    </div>
+  </section>
 
-    <section id="contact" class="contact">
-      <h2>Want it for your salon?</h2>
-      <p>We set it up for you with your own services, prices, stylists and M-Pesa details. Message us to talk about what you need and what it would cost.</p>
-      <div class="actions">
-        <a class="btn btn-solid" href="https://wa.me/{{ whatsapp_number }}?text=Hello%2C%20I%27d%20like%20to%20see%20the%20Salon%20POS." target="_blank" rel="noopener">WhatsApp {{ phone_display }}</a>
-        <a class="btn btn-line" href="tel:{{ phone_tel }}">Call {{ phone_display }}</a>
+  <section id="contact" class="block" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta">
+        <h2>Want it for your salon?</h2>
+        <p>We set it up for you with your own services, prices, stylists and M-Pesa details. Message us to talk about what you need and what it would cost.</p>
+        <div class="actions" style="margin-top:0">
+          <a class="btn btn-wa" href="https://wa.me/{{ whatsapp_number }}?text=Hello%2C%20I%27d%20like%20to%20see%20the%20Salon%20POS." target="_blank" rel="noopener">WhatsApp {{ phone_display }}</a>
+          <a class="btn btn-ghost" href="tel:{{ phone_tel }}">Call {{ phone_display }}</a>
+        </div>
       </div>
-    </section>
+    </div>
+  </section>
 
+  <div class="wrap">
     <footer>
       <span>© Salon POS · Nairobi</span>
       <a href="{% url 'pos:login' %}">Staff sign in</a>
@@ -206,8 +334,8 @@
   </div>
 
   <nav class="bar" aria-label="Contact">
-    <a class="btn btn-solid" href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener">WhatsApp</a>
-    <a class="btn btn-line" href="tel:{{ phone_tel }}">Call</a>
+    <a class="btn btn-wa" href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="btn btn-call" href="tel:{{ phone_tel }}">Call</a>
   </nav>
 </body>
 </html>

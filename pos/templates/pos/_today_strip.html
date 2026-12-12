@@ -1,26 +1,30 @@
 <style>
-   .today-big { margin-top:6px; font-family:"Inter",system-ui,sans-serif; font-size:34px; font-weight:800; color:var(--green); line-height:1.1; }
-  .today-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px; }
-  .today-grid div { background:var(--bg); border-radius:12px; padding:10px 6px; text-align:center; }
-  .today-grid span { display:block; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; }
-  .today-grid strong { font-size:16px; }
+  .ts { background:linear-gradient(135deg,#5a1636 0%,#7d2349 100%); color:#fff; border-radius:20px; padding:16px 18px; margin-bottom:6px; box-shadow:0 8px 22px rgba(90,22,54,.28); }
+  .ts-top { display:flex; justify-content:space-between; align-items:baseline; font-size:12px; color:#f1c9db; letter-spacing:.08em; text-transform:uppercase; font-weight:600; }
+  .ts-big { margin:4px 0 0; font-size:36px; font-weight:800; line-height:1.1; }
+  .ts-sub { margin:2px 0 0; font-size:13px; color:#f1c9db; }
+  .ts-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px; }
+  .ts-grid div { background:rgba(255,255,255,.12); border-radius:12px; padding:8px 6px; text-align:center; }
+  .ts-grid span { display:block; font-size:11px; color:#f1c9db; text-transform:uppercase; letter-spacing:.06em; }
+  .ts-grid strong { font-size:16px; }
+  .ts-note { margin:10px 0 0; font-size:13px; color:#ffe3a8; }
 </style>
 
-<div class="card">
-  <div class="row">
-    <strong>Today so far</strong>
-    <span class="muted">{{ today_date|date:"D j M" }}</span>
+<div class="ts">
+  <div class="ts-top">
+    <span>Today so far</span>
+    <span>{{ today_date|date:"D j M" }}</span>
   </div>
-  <div class="today-big">KSh {{ today.money|floatformat:"-2g" }}</div>
-  <div class="muted">from {{ today.tickets }} finished ticket{{ today.tickets|pluralize }}</div>
+  <div class="ts-big">KSh {{ today.money|floatformat:"-2g" }}</div>
+  <div class="ts-sub">from {{ today.tickets }} finished ticket{{ today.tickets|pluralize }}</div>
 
-  <div class="today-grid">
+  <div class="ts-grid">
     <div><span>Cash</span><strong>{{ today.cash|floatformat:"-2g" }}</strong></div>
     <div><span>M-Pesa</span><strong>{{ today.mpesa|floatformat:"-2g" }}</strong></div>
     <div><span>Open now</span><strong>{{ today.open_count }}</strong></div>
   </div>
 
   {% if today.open_money > 0 %}
-    <p class="muted" style="margin:10px 0 0">KSh {{ today.open_money|floatformat:"-2g" }} still on open tickets, not counted yet.</p>
+    <p class="ts-note">KSh {{ today.open_money|floatformat:"-2g" }} still on open tickets, not counted yet.</p>
   {% endif %}
 </div>

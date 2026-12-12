@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#b03d6b">
+  <meta name="theme-color" content="#9a3160">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -18,71 +18,97 @@
       --accent:#b03d6b;
       --accent-dark:#923258;
       --accent-soft:#f9e3ec;
+      --deep:#5a1636;
       --green:#2f7d4f;
       --green-soft:#e2f3e8;
       --line:#efdfe6;
       --ok:#2f7d4f;
       --bad:#b3261e;
+      --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      --serif:"Playfair Display",Georgia,"Times New Roman",serif;
     }
-    * { box-sizing: border-box; }
-    body { margin:0; font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
-    body.has-bar { padding-bottom:96px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:16px/1.45 var(--sans); background:var(--bg); color:var(--ink); font-variant-numeric:tabular-nums; }
+    body.has-bar { padding-bottom:calc(100px + env(safe-area-inset-bottom)); }
+    input, select, textarea, button { font-family:var(--sans); }
 
-    .topbar { position:sticky; top:0; z-index:10; display:flex; justify-content:center; align-items:center; padding:10px 16px; background:var(--accent); color:#fff; box-shadow:0 2px 8px rgba(176,61,107,.25); }
-    .brand { color:#fff; font-family:Georgia,"Times New Roman",serif; font-weight:700; font-size:21px; letter-spacing:.5px; text-decoration:none; }
+    /* ---- Header: a richer pink band ---- */
+    .topbar { position:sticky; top:0; z-index:10; padding:calc(12px + env(safe-area-inset-top)) 16px 12px; background:linear-gradient(135deg,#b03d6b 0%,#8a2a55 100%); color:#fff; box-shadow:0 4px 14px rgba(90,22,54,.28); }
+    .topbar-in { max-width:640px; margin:0 auto; display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+    .brand { color:#fff; font-family:var(--serif); font-weight:700; font-size:22px; letter-spacing:.3px; text-decoration:none; }
+    .today { color:#f7d3e2; font-size:14px; font-weight:500; white-space:nowrap; }
+
+    /* ---- A centred app column (tidy on laptops, full width on phones) ---- */
     .container { max-width:640px; margin:0 auto; padding:16px; }
 
-    .card { display:block; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px; color:inherit; text-decoration:none; box-shadow:0 1px 4px rgba(176,61,107,.08); }
+    /* ---- Cards ---- */
+    .card { display:block; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:14px; color:inherit; text-decoration:none; box-shadow:0 2px 10px rgba(176,61,107,.08); }
     a.card:active { background:var(--accent-soft); }
     .row { display:flex; justify-content:space-between; align-items:center; gap:12px; }
     .muted { color:var(--muted); font-size:14px; }
     .total { font-weight:700; color:var(--green); }
 
-    .btn { display:block; width:100%; min-height:50px; padding:12px; border:0; border-radius:14px; background:var(--accent); color:#fff; font-size:17px; font-weight:600; text-align:center; text-decoration:none; cursor:pointer; box-shadow:0 2px 6px rgba(176,61,107,.25); }
-    .btn:active { background:var(--accent-dark); }
-    .btn-green { background:var(--green); box-shadow:0 2px 6px rgba(47,125,79,.25); }
+    .section-head { display:flex; justify-content:space-between; align-items:baseline; margin:24px 2px 10px; }
+    .section-head h2 { margin:0; font-size:22px; }
+    .empty { text-align:center; padding:28px 16px; color:var(--muted); }
+
+    /* A ticket in a list: coloured edge, amber when it has been open a long time */
+    .ticket { border-left:5px solid var(--accent); }
+    .ticket.old { border-left-color:#e0a02b; }
+
+    /* Small labels */
+    .chip { display:inline-block; padding:3px 10px; border-radius:999px; background:var(--accent-soft); color:var(--accent-dark); font-size:12px; font-weight:600; white-space:nowrap; }
+    .chip-warn { background:#fff1d6; color:#8a5a00; }
+    .chip-ok { background:var(--green-soft); color:var(--green); }
+    .status { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; padding:3px 10px; border-radius:999px; background:var(--accent-soft); color:var(--accent-dark); }
+
+    /* ---- Buttons ---- */
+    .btn { display:block; width:100%; min-height:52px; padding:12px; border:0; border-radius:16px; background:var(--accent); color:#fff; font-size:17px; font-weight:600; text-align:center; text-decoration:none; cursor:pointer; box-shadow:0 3px 10px rgba(176,61,107,.28); }
+    .btn:active { background:var(--accent-dark); transform:translateY(1px); }
+    .btn-green { background:var(--green); box-shadow:0 3px 10px rgba(47,125,79,.28); }
     .btn-small { min-height:40px; padding:6px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--bad); font-size:14px; cursor:pointer; }
     .link { background:none; border:0; color:#fff; font-size:14px; min-height:44px; cursor:pointer; }
 
-    .status { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; padding:3px 10px; border-radius:999px; background:var(--accent-soft); color:var(--accent-dark); }
-
-    input, select, textarea { width:100%; min-height:46px; font-size:16px; font-family:inherit; padding:8px 10px; margin:4px 0 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); }
+    /* ---- Forms ---- */
+    input, select, textarea { width:100%; min-height:48px; font-size:16px; padding:8px 12px; margin:4px 0 12px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); }
     input:focus, select:focus, textarea:focus, .btn:focus-visible { outline:3px solid #f3b7cd; outline-offset:1px; border-color:var(--accent); }
     label { font-weight:600; font-size:14px; }
     .errorlist { margin:0 0 8px; padding:0; list-style:none; color:var(--bad); font-size:14px; }
 
-    .msg { padding:12px 14px; border-radius:12px; margin-bottom:12px; font-size:15px; }
+    /* ---- Messages ---- */
+    .msg { padding:12px 14px; border-radius:14px; margin-bottom:12px; font-size:15px; }
     .msg.success { background:var(--green-soft); color:var(--ok); }
     .msg.error { background:#fbe5e3; color:var(--bad); }
 
-    h2, h3 { margin:18px 0 8px; font-family:Georgia,"Times New Roman",serif; color:var(--accent-dark); }
+    h2, h3 { margin:18px 0 8px; font-family:var(--serif); font-variant-numeric:lining-nums; color:var(--accent-dark); }
 
-    /* ---- Bottom navigation bar ---- */
-    .bar { position:fixed; left:0; right:0; bottom:0; z-index:30; display:flex; align-items:stretch; justify-content:space-around; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid var(--line); box-shadow:0 -2px 12px rgba(176,61,107,.12); }
+    /* ---- Bottom navigation bar (kept inside the centred column) ---- */
+    .bar { position:fixed; left:50%; transform:translateX(-50%); bottom:0; z-index:30; width:100%; max-width:640px; display:flex; align-items:stretch; justify-content:space-around; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid var(--line); border-radius:22px 22px 0 0; box-shadow:0 -4px 18px rgba(90,22,54,.14); }
     .bar form { display:flex; flex:1; margin:0; }
-    .tab { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:56px; padding:4px 2px; border:0; background:none; color:var(--muted); font:600 12px/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; text-decoration:none; cursor:pointer; }
+    .tab { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:56px; padding:4px 2px; border:0; background:none; color:var(--muted); font:600 12px/1.1 var(--sans); text-decoration:none; cursor:pointer; }
     .tab svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
     .tab.on { color:var(--accent); }
-    .tab-new span.circle { display:flex; align-items:center; justify-content:center; width:50px; height:50px; margin-top:-22px; border-radius:50%; background:var(--accent); color:#fff; box-shadow:0 4px 12px rgba(176,61,107,.4); }
-    .tab-new span.circle svg { width:28px; height:28px; stroke-width:2.4; }
+    .tab.on svg { stroke-width:2.3; }
     .tab-new { color:var(--accent-dark); }
+    .tab-new span.circle { display:flex; align-items:center; justify-content:center; width:54px; height:54px; margin-top:-26px; border-radius:50%; background:linear-gradient(135deg,#b03d6b,#8a2a55); color:#fff; border:4px solid #fff; box-shadow:0 6px 16px rgba(176,61,107,.45); }
+    .tab-new span.circle svg { width:28px; height:28px; stroke-width:2.4; }
 
-    .sheet { position:fixed; left:12px; right:12px; bottom:calc(76px + env(safe-area-inset-bottom)); z-index:40; max-width:420px; margin:0 auto; padding:8px; background:#fff; border:1px solid var(--line); border-radius:18px; box-shadow:0 8px 28px rgba(0,0,0,.2); }
+    /* ---- "More" sheet ---- */
+    .sheet { position:fixed; left:12px; right:12px; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:40; max-width:420px; margin:0 auto; padding:8px; background:#fff; border:1px solid var(--line); border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,.22); }
     .sheet[hidden] { display:none; }
-    .sheet a, .sheet button { display:block; width:100%; padding:14px 12px; border:0; background:none; border-radius:12px; color:var(--ink); font:600 16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; text-align:left; text-decoration:none; cursor:pointer; }
+    .sheet a, .sheet button { display:block; width:100%; padding:14px 12px; border:0; background:none; border-radius:12px; color:var(--ink); font:600 16px var(--sans); text-align:left; text-decoration:none; cursor:pointer; }
     .sheet a:active, .sheet button:active { background:var(--accent-soft); }
     .sheet .who { padding:8px 12px 4px; color:var(--muted); font-size:13px; }
-    .sheet .out { color:var(--bad); }
-    
-    /* ---- Fonts: Inter for the app and money, Playfair for the name and headings ---- */
-    body, input, select, textarea, button, .tab, .sheet a, .sheet button { font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-    body { font-variant-numeric:tabular-nums; }
-    .brand, h2, h3 { font-family:"Playfair Display",Georgia,"Times New Roman",serif; font-variant-numeric:lining-nums; }
+    .sheet .out { color:var(--bad); border-top:1px solid var(--line); border-radius:0 0 12px 12px; margin-top:4px; }
+    .brand, h2, h3 { font-family:var(--serif); }
   </style>
 </head>
 <body class="{% if user.is_authenticated %}has-bar{% endif %}">
   <header class="topbar">
-    <a href="{% url 'pos:home' %}" class="brand">Express Salon</a>
+    <div class="topbar-in">
+      <a href="{% url 'pos:home' %}" class="brand">Express Salon</a>
+      <span class="today">{% now "D j M" %}</span>
+    </div>
   </header>
 
   <main class="container">
@@ -98,13 +124,13 @@
 
   <div class="sheet" id="more-sheet" hidden>
     <div class="who">Signed in as {{ user.get_username }}</div>
-        <a href="{% url 'pos:customer_list' %}">Customers</a>
-    {% if user.role == "owner" %}  {# <-- change "owner" if your owner's role word is different #}
-            <a href="{% url 'pos:daily_report' %}">Daily report</a>
+    <a href="{% url 'pos:customer_list' %}">Customers</a>
+    {% if user.role == "owner" %}
+      <a href="{% url 'pos:daily_report' %}">Daily report</a>
       <a href="{% url 'pos:mpesa_review' %}">M-Pesa to review</a>
-            <a href="{% url 'pos:service_list' %}">Services &amp; prices</a>
+      <a href="{% url 'pos:service_list' %}">Services &amp; prices</a>
       <a href="{% url 'pos:stylist_list' %}">Stylists</a>
-      <a href="{% url 'admin:index' %}">Admin: customers, categories</a>
+      <a href="{% url 'admin:index' %}">Admin (advanced)</a>
     {% endif %}
     <form method="post" action="{% url 'pos:logout' %}">
       {% csrf_token %}
@@ -126,14 +152,14 @@
       </button>
     </form>
 
-    {% if user.role == "owner" %}  {# <-- change "owner" here too if needed #}
+    {% if user.role == "owner" %}
     <a class="tab {% if page == 'end_of_day' %}on{% endif %}" href="{% url 'pos:end_of_day' %}">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 2s1.1 1.6 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-1.9-.4-2.5-1.2M12 6.5V8m0 8v1.5"/></svg>
       Money
     </a>
     {% endif %}
 
-        <button class="tab {% if page == 'daily_report' or page == 'service_list' or page == 'service_new' or page == 'service_edit' or page == 'stylist_list' or page == 'stylist_new' or page == 'stylist_edit' or page == 'customer_list' or page == 'customer_new' or page == 'customer_detail' or page == 'customer_edit' %}on{% endif %}" type="button" id="more-btn" aria-expanded="false" aria-controls="more-sheet">
+    <button class="tab {% if page == 'daily_report' or page == 'service_list' or page == 'service_new' or page == 'service_edit' or page == 'stylist_list' or page == 'stylist_new' or page == 'stylist_edit' or page == 'customer_list' or page == 'customer_new' or page == 'customer_detail' or page == 'customer_edit' %}on{% endif %}" type="button" id="more-btn" aria-expanded="false" aria-controls="more-sheet">
       <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>
       More
     </button>

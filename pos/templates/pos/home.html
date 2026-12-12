@@ -1,33 +1,39 @@
 {% extends "pos/base.html" %}
-{% block head %}<meta http-equiv="refresh" content="30">{% endblock %}
+{% block head %}
+<meta http-equiv="refresh" content="30">
+<style>
+  .tk-items { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .ticket .when { margin-top:6px; }
+</style>
+{% endblock %}
 {% block content %}
+
 {% include "pos/_today_strip.html" %}
-{% include "pos/_takings_chart.html" %}
-<form method="post" action="{% url 'pos:ticket_new' %}">
-  {% csrf_token %}
-  <button class="btn" type="submit"> New ticket</button>
-</form>
 
-{% if user.role == "owner" or user.is_superuser %}
-  <p><a href="{% url 'pos:daily_report' %}">Daily report </a></p>
-{% endif %}
+<div class="section-head">
+  <h2>Open tickets</h2>
+  <span class="chip">{{ open_tickets|length }} open</span>
+</div>
 
-
-<h2>Open tickets ({{ open_tickets|length }})</h2>
 {% for ticket in open_tickets %}
-  <a class="card" href="{% url 'pos:ticket_detail' ticket.pk %}">
+  <a class="card ticket{% if ticket.created_at < old_before %} old{% endif %}" href="{% url 'pos:ticket_detail' ticket.pk %}">
     <div class="row">
       <strong>Ticket {{ ticket.pk }} · {{ ticket.customer.full_name|default:"Walk-in" }}</strong>
       <span class="total">KSh {{ ticket.total|floatformat:"2g" }}</span>
     </div>
-    <div class="muted">Opened {{ ticket.created_at|time:"H:i" }} ({{ ticket.created_at|timesince }} ago)</div>
-    {% for item in ticket.items.all %}
-      <div class="muted">{{ item.service.name }} · {{ item.stylist }}</div>
-    {% empty %}
-      <div class="muted">No services yet</div>
-    {% endfor %}
+    <div class="muted when">Opened {{ ticket.created_at|time:"H:i" }} · {{ ticket.created_at|timesince }} ago</div>
+    <div class="tk-items">
+      {% for item in ticket.items.all %}
+        <span class="chip">{{ item.service.name }} · {{ item.stylist }}</span>
+      {% empty %}
+        <span class="muted">No services yet</span>
+      {% endfor %}
+    </div>
   </a>
 {% empty %}
-  <p class="muted">No open tickets.</p>
+  <div class="card empty">No open tickets.<br>Tap <strong>New</strong> below to start one.</div>
 {% endfor %}
+
+{% include "pos/_takings_chart.html" %}
+
 {% endblock %}
